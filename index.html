@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>정보보안 솔루션 단어 조합 게임</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F6F4EE;--card:#FFFFFF;--ink:#1E2430;--muted:#6B7280;--line:#DCD8CC;--accent:#1F5C4E;--sel:#E4EEF0;--ok:#2E7D4F;--ok-bg:#E6F2EA;--bad:#B3261E;--bad-bg:#F8E5E3;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 'Noto Sans KR',system-ui,sans-serif}
+h1,h2{font-family:'Noto Serif KR',serif;margin:0;font-weight:700}
+h1{font-size:26px}
+h2{font-size:22px;margin:4px 0 8px}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex}
+.seg .btn{border-radius:0;margin-left:-1px}
+.seg .btn:first-child{border-radius:8px 0 0 8px;margin-left:0}
+.seg .btn:last-child{border-radius:0 8px 8px 0}
+.seg .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.meta{margin:0;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:start}
+aside,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+aside{position:sticky;top:12px;max-height:88vh;overflow:auto}
+.group{font-size:12px;color:var(--muted);font-weight:700;margin:14px 4px 4px}
+.sol{display:flex;align-items:center;width:100%;text-align:left;background:none;border:0;padding:6px 8px;border-radius:7px;cursor:pointer;font:inherit;color:inherit}
+.sol:hover{background:#F0EEE6}
+.sol.cur{background:var(--sel)}
+.dot{width:8px;height:8px;border-radius:50%;background:#C9C5B9;margin-right:9px;flex:none}
+.sol.done .dot{background:var(--ok)}
+.sol.wrong .dot{background:var(--bad)}
+.stat{display:flex;justify-content:space-between;font-size:14px}
+.bar{height:8px;background:#E7E4DA;border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.retry{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin-top:6px}
+.label{font-size:13px;color:var(--muted);margin:16px 0 6px;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.slots{display:grid;gap:12px;margin:14px 0}
+.slot{border:1.5px dashed #CFCABB;border-radius:10px;padding:12px 14px;background:#FCFBF7}
+.slot.ok{border:1.5px solid var(--ok);background:var(--ok-bg)}
+.slot.bad{border:1.5px solid var(--bad);background:var(--bad-bg)}
+.slot-head{display:flex;gap:10px;align-items:baseline}
+.slot-head .muted{font-size:13px}
+.slot-body{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:46px;margin-top:6px;padding:4px;border-radius:8px}
+.slot-body:empty::before{content:"";}
+.empty{color:#9A9588;font-size:14px}
+.fb{margin:8px 0 0;font-size:14px;color:var(--bad)}
+.chip{display:inline-block;padding:6px 11px;border-radius:7px;background:#fff;border:1px solid #D6D1C3;cursor:grab;font-size:14.5px;line-height:1.5;user-select:none}
+.chip:hover{border-color:var(--accent)}
+.chip.sel{border-color:var(--accent);background:var(--sel);box-shadow:0 0 0 2px var(--accent)}
+.chip.in{background:#FFFFFF;border-color:#B9C9C2}
+.chip.hl-d{background:#E3EEFB;border-color:#3B6FB6}
+.chip.hl-f{background:#FCF3DC;border-color:#B7791F}
+.chip.hl-u{background:#F1EAFB;border-color:#7C4DBF}
+.slot-head .btn{margin-left:auto}
+.btn.on-hint{background:#EEF4F1;border-color:var(--accent);color:var(--accent)}
+.tline{margin:16px 0}
+.tprompt{font-size:17px;line-height:1.8;white-space:pre-wrap;background:#F3F1EA;padding:12px 14px;border-radius:8px;margin:6px 0}
+.tinput{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #CFCABB;border-radius:8px;background:#fff}
+.tinput:focus{outline:3px solid #7FB7A8;outline-offset:0}
+.pend{color:#8E887A}
+.ok-c{color:var(--ok)}
+.bad-c{color:var(--bad);background:var(--bad-bg)}
+.pool{display:flex;flex-wrap:wrap;gap:6px;min-height:70px;padding:10px;border-radius:10px;background:#F3F1EA}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid #CFCABB;background:#fff;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn:focus-visible,.sol:focus-visible,.chip:focus-visible{outline:3px solid #7FB7A8;outline-offset:2px}
+.status{font-size:14px;margin:10px 0 0;min-height:22px}
+.summary{margin-top:18px;background:#EEF4F1;border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px}
+.summary p{margin:4px 0 0}
+.kw{margin:4px 0 0;font-size:14px;color:#8A5A00}
+.intro{padding:30px 10px}
+.intro p{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="meta">정보보안 서술형 대비</p>
+      <h1>단어 조합 암기 게임</h1>
+    </div>
+    <div class="top-actions">
+      <div class="seg">
+        <button class="btn" data-act="diff" data-v="easy">쉬움</button>
+        <button class="btn" data-act="diff" data-v="normal">보통</button>
+        <button class="btn" data-act="diff" data-v="hard">어려움</button>
+        <button class="btn" data-act="diff" data-v="type">타자 연습</button>
+      </div>
+      <button class="btn" id="hintBtn" data-act="hint">힌트 켜기</button>
+      <button class="btn primary" data-act="rand">랜덤 문제</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside>
+      <div id="prog"></div>
+      <hr>
+      <div id="list"></div>
+    </aside>
+    <section class="card" id="main"></section>
+  </div>
+</div>
+
+<script>
+// ===== SOLUTIONS_DATA: PDF 내용이 바뀌면 이 배열만 수정하세요 =====
+// id: 고유 영문 키 / name: 솔루션 이름 / g: 그룹 번호(0~3, GROUPS 참고)
+// kw: '힌트 켜기'에서 보이는 키워드
+// d: 정의, f: 기능, u: 용도 문장 (띄어쓰기 단위로 단어가 나뉘어 게임에 쓰입니다)
+// 다른 솔루션의 단어는 함정(오답) 단어로 자동 섞입니다.
+const SOLUTIONS_DATA = [
+  {id:'fw',g:0,name:'방화벽 (Firewall)',kw:['경계','IP·포트','차단'],
+   d:'내부 네트워크와 외부 인터넷 경계에서 트래픽을 통제하는 1차 보안 시스템',
+   f:'IP·포트·프로토콜 정책에 따라 패킷을 허용하거나 차단',
+   u:'외부의 비인가 접근을 1차로 막아 내부 시스템을 보호'},
+  {id:'ids',g:0,name:'IDS (침입탐지시스템)',kw:['탐지','시그니처','경보'],
+   d:'네트워크 트래픽을 감시해 비정상 행위와 침입 시도를 탐지하는 시스템',
+   f:'알려진 공격 시그니처와 이상 행위를 찾아 관리자에게 경보 발생',
+   u:'방화벽을 통과한 침입 시도를 실시간으로 감시하고 조기에 식별'},
+  {id:'ips',g:0,name:'IPS (침입방지시스템)',kw:['실시간','차단','드롭'],
+   d:'IDS의 탐지 기능에 실시간 차단 기능을 결합한 능동형 보안 시스템',
+   f:'공격이 탐지되면 세션을 즉시 종료하고 악성 패킷을 드롭',
+   u:'DDoS나 웹 공격 같은 네트워크 침해 사고를 실시간으로 차단'},
+  {id:'vpn',g:0,name:'VPN (가상사설망)',kw:['암호화','터널링','원격'],
+   d:'공중 인터넷망 위에 암호화된 가상 전용 회선을 구축하는 기술',
+   f:'터널링으로 데이터를 암호화하고 사용자 인증으로 접근을 통제',
+   u:'재택근무자나 원격 지사가 내부망에 안전하게 접속할 때 사용'},
+  {id:'vlan',g:0,name:'VLAN (가상랜)',kw:['논리 분할','격리','피해 확산'],
+   d:'물리적으로 하나인 네트워크를 논리적으로 여러 독립된 망으로 분할하는 기술',
+   f:'스위치 설정으로 구역 간 불필요한 통신을 격리하고 허가된 경로만 허용',
+   u:'부서별 망 분리를 구현하고 내부 침해 시 피해 확산을 방지'},
+  {id:'nac',g:0,name:'NAC (네트워크 접근제어)',kw:['인증','보안 상태','격리'],
+   d:'내부망 접속 단말의 인증과 보안 상태를 검증해 접근을 통제하는 솔루션',
+   f:'단말 인가 여부, 백신 설치, 보안 패치 상태를 검사하고 미충족 단말을 격리',
+   u:'비인가 기기나 보안이 취약한 단말의 내부망 접속을 원천 차단'},
+  {id:'sso',g:0,name:'SSO (통합인증)',kw:['한 번의 인증','중앙 인증 서버','토큰'],
+   d:'한 번의 사용자 인증으로 여러 시스템에 추가 로그인 없이 접근하는 기술',
+   f:'중앙 인증 서버에서 계정을 통합 관리하고 인증 토큰을 발급',
+   u:'다중 계정 관리의 편의성을 높이고 조직 전체의 인증 보안을 일관되게 유지'},
+  {id:'sos',g:1,name:'보안 운영체제 (Secure OS)',kw:['MAC','최소 권한','감사 로그'],
+   d:'기존 운영체제의 취약점을 보완해 커널 수준에서 보안 기능을 강화한 운영체제',
+   f:'강제적 접근통제(MAC), 최소 권한 원칙 적용, 상세 감사 로그 기록',
+   u:'관리자 권한 탈취와 시스템 자원에 대한 비인가 접근·변조를 방어'},
+  {id:'av',g:1,name:'백신 (Anti-Virus)',kw:['시그니처·휴리스틱','격리·삭제','엔진 업데이트'],
+   d:'PC·서버에 설치되어 악성코드를 탐지하고 치료하는 엔드포인트 보안 프로그램',
+   f:'실시간 파일 감시, 시그니처·휴리스틱 검사, 악성 파일 격리·삭제',
+   u:'바이러스·랜섬웨어 감염을 예방하고 감염 파일의 내부 확산을 차단'},
+  {id:'pcfw',g:1,name:'PC 방화벽',kw:['개별 PC','응용 프로그램별','인바운드·아웃바운드'],
+   d:'개별 PC 단위에서 단말의 인바운드·아웃바운드 트래픽을 통제하는 솔루션',
+   f:'응용 프로그램별 네트워크 통신을 허용·차단하고 비인가 외부 포트 접근을 막음',
+   u:'개인 PC 해킹을 방어하고 악성코드가 외부 공격 서버와 통신하는 것을 차단'},
+  {id:'spam',g:1,name:'스팸 필터 솔루션',kw:['평판','피싱','첨부파일'],
+   d:'악성코드 유포, 피싱, 광고성 이메일을 사전에 식별해 차단하는 메일 보안 솔루션',
+   f:'발신자 평판 조회, 본문 키워드 필터링, 첨부파일 악성 여부 분석',
+   u:'이메일을 통한 랜섬웨어 감염과 피싱 공격을 예방하고 업무 효율을 유지'},
+  {id:'drm',g:1,name:'DRM (문서보안)',kw:['암호화','열람·인쇄 제한','이력 추적'],
+   d:'디지털 문서 자체를 암호화해 인가된 사용자만 접근하도록 통제하는 솔루션',
+   f:'파일 저장 시 자동 암호화, 열람·인쇄·화면 캡처 권한 제한, 사용 이력 추적',
+   u:'문서가 외부로 유출되어도 권한이 없으면 내용을 열람할 수 없도록 보호'},
+  {id:'dlp',g:1,name:'DLP (정보유출방지)',kw:['유출 방지','모니터링','차단·기록'],
+   d:'조직 내부의 기밀 정보와 개인정보가 외부로 무단 반출되는 것을 탐지·차단하는 솔루션',
+   f:'이메일, 메신저, 웹 업로드, 출력물 등 유출 경로를 모니터링하고 민감 정보 전송을 차단·기록',
+   u:'내부 임직원의 고의적 기밀 유출이나 실수로 인한 개인정보 유출 사고를 방지'},
+  {id:'ctrl',g:2,name:'통제 및 감시 장비',kw:['출입 통제','CCTV','X-ray'],
+   d:'전산실 등 주요 시설의 물리적 출입과 자산 반출입을 통제하는 보안 장비',
+   f:'CCTV 녹화, X-ray·금속 탐지기로 은닉 기기 검색, 보안 스티커로 카메라·포트 봉인',
+   u:'비인가자의 물리적 침입, 장비 도난, 저장매체를 통한 오프라인 정보 유출을 차단'},
+  {id:'waf',g:3,name:'WAF (웹 방화벽)',kw:['웹 애플리케이션','SQL 인젝션·XSS','페이로드'],
+   d:'웹 애플리케이션(HTTP/HTTPS) 트래픽에 특화되어 웹 공격을 차단하는 전문 방화벽',
+   f:'웹 요청의 페이로드를 정밀 분석해 SQL 인젝션, XSS 등 웹 취약점 공격을 차단',
+   u:'일반 방화벽이 탐지하지 못하는 웹 애플리케이션 계층의 공격으로부터 웹 서버와 DB를 보호'},
+  {id:'media',g:3,name:'매체 제어',kw:['USB','외장 저장매체','이력'],
+   d:'PC에 연결되는 외부 저장매체와 주변장치의 사용을 통제하는 엔드포인트 보안 솔루션',
+   f:'USB·외장하드·블루투스 연결을 차단하거나 승인된 보안 USB만 허용하고 이력 기록',
+   u:'물리적 저장매체를 통한 내부 자료 유출과 외부 악성코드 유입을 동시에 방지'},
+  {id:'esm',g:3,name:'ESM (통합보안관리)',kw:['로그 통합','상관관계','SOC'],
+   d:'방화벽, IDS/IPS, 백신 등 이기종 보안 장비의 로그와 이벤트를 통합 관리하는 관제 시스템',
+   f:'장비 로그를 수집·정규화해 상관관계를 분석하고 대시보드에 실시간 경보 표시',
+   u:'보안관제센터(SOC)에서 전체 보안 현황을 일괄 모니터링하고 복합 공격을 조기에 식별'},
+  {id:'siem',g:3,name:'SIEM (보안 정보 및 이벤트 관리)',kw:['빅데이터','장기 보관','APT'],
+   d:'ESM을 확장해 서버·클라우드 로그까지 빅데이터로 분석하는 보안 정보·이벤트 관리 플랫폼',
+   f:'대용량 로그를 장기 보관하고 머신러닝 기반 분석으로 은밀한 위협을 탐지',
+   u:'장기간 지속되는 지능형 지속 위협(APT)을 탐지하고 법적·규제 감사에 대응'},
+  {id:'soar',g:3,name:'SOAR (보안 오케스트레이션·자동화 및 대응)',kw:['플레이북','자동 대응','연동'],
+   d:'위협 탐지 이후의 분석과 대응 절차를 자동화하고 보안 솔루션을 연동하는 플랫폼',
+   f:'사전 정의된 플레이북에 따라 악성 IP 자동 차단, 티켓 발행, 담당자 알림 실행',
+   u:'반복적인 관제 업무를 자동화해 담당자 피로도를 줄이고 침해 사고 대응 시간을 단축'},
+  {id:'edr',g:3,name:'EDR (엔드포인트 탐지 및 대응)',kw:['행위 기반','포렌식','네트워크 격리'],
+   d:'기존 백신의 한계를 보완해 단말 내 모든 행위를 모니터링하고 대응하는 차세대 솔루션',
+   f:'행위 기반 위협 탐지, 침해 경로 역추적(포렌식), 감염 단말의 즉각적인 네트워크 격리',
+   u:'시그니처가 없는 신·변종 악성코드와 파일리스 공격에 신속히 대응해 피해를 최소화'}
+];
+
+const GROUPS = ['네트워크·접근 제어','시스템·엔드포인트·데이터','물리 보안','통합 관제·최신 트렌드'];
+const TYPES = {d:'정의', f:'기능', u:'용도'};
+const HINTS = {d:'무엇인가', f:'어떻게 동작하나', u:'왜 쓰나'};
+const KEYS = ['d','f','u'];
+// 난이도: 쉬움=문장 통째로 / 보통=3단어씩 묶음 / 어려움=1단어씩 낱개
+const CHUNK = {easy: Infinity, normal: 3, hard: 1};
+let level = 'easy';
+
+// ----- 상태 -----
+let cur = null, chips = [], placed = {d:[], f:[], u:[]};   // placed: 칸별로 놓인 단어 uid 배열(순서 = 문장 순서)
+let graded = false, lastRes = null, selected = null, hint = false;
+let typeHint = {d:false, f:false, u:false};   // 칸별 힌트 on/off
+// 타자 연습 상태
+let mode = 'game', typed = {d:'', f:'', u:''}, typeStart = null, typeDone = false;
+let stats = {}, totalSlots = 0, correctSlots = 0, uidSeq = 0;
+
+const $ = s => document.querySelector(s);
+const solOf = id => SOLUTIONS_DATA.find(s => s.id === id);
+const tokens = s => s.split(' ').filter(Boolean);
+const shuffle = a => { for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chipByUid = u => chips.find(c => c.uid === u);
+// 칸에 놓인 조각들을 단어 단위로 펼침 (채점용)
+function wordsIn(k) { return placed[k].map(chipByUid).flatMap(c => c.ws.map(w => ({sol:c.sol, type:c.type, text:w}))); }
+
+// 정답 단어 + 함정 단어 (같은 그룹 솔루션 단어 우선, 정답과 겹치는 단어는 제외)
+// 문장을 난이도에 맞는 크기의 조각으로 나눔
+function chunkize(sentence, max) {
+  const w = tokens(sentence), out = [];
+  for (let i = 0; i < w.length; i += max) out.push(w.slice(i, i + max));
+  return out;
+}
+function makeChips(id) {
+  const s = solOf(id), max = CHUNK[level];
+  const mk = (sol, type, ws) => ({sol, type, ws, text: ws.join(' ')});
+  const correct = [];
+  KEYS.forEach(k => chunkize(s[k], max).forEach(ws => correct.push(mk(id, k, ws))));
+  const correctWords = new Set(correct.flatMap(c => c.ws));
+  const correctTexts = new Set(correct.map(c => c.text));
+  const same = [], other = [];
+  SOLUTIONS_DATA.forEach(o => {
+    if (o.id === id) return;
+    KEYS.forEach(k => chunkize(o[k], max).forEach(ws => {
+      const c = mk(o.id, k, ws);
+      // 낱개 모드는 정답 단어가 섞인 조각을 제외, 나머지는 정답과 같은 조각만 제외
+      const bad = max === 1 ? ws.some(w => correctWords.has(w)) : correctTexts.has(c.text);
+      if (!bad) (o.g === s.g ? same : other).push(c);
+    }));
+  });
+  const n = Math.max(3, Math.round(correct.length * 0.5));
+  // 보통·어려움은 다른 솔루션의 조각을 섞지 않는다 (쉬움에서만 함정 문장 사용)
+  const distract = level === 'easy' ? shuffle(same).concat(shuffle(other)).slice(0, n) : [];
+  return shuffle([...correct, ...distract]).map(c => ({...c, uid: 'w' + (++uidSeq)}));
+}
+
+function startRound(id) {
+  cur = id; chips = makeChips(id);
+  typeHint = {d:false, f:false, u:false};
+  typed = {d:'', f:'', u:''}; typeStart = null; typeDone = false;
+  placed = {d:[], f:[], u:[]};
+  graded = false; lastRes = null; selected = null;
+  render();
+}
+
+function pickWord(uid) { if (graded) return; selected = selected === uid ? null : uid; render(); }
+
+// 난이도 변경: 진행 중인 문제가 있으면 같은 솔루션을 새 난이도로 다시 시작
+function setLevel(v) {
+  if (v === 'type') {
+    mode = 'type';
+    if (!cur) cur = SOLUTIONS_DATA[Math.floor(Math.random() * SOLUTIONS_DATA.length)].id;
+    typed = {d:'', f:'', u:''}; typeStart = null; typeDone = false;
+    render(); return;
+  }
+  mode = 'game'; level = v;
+  if (cur) startRound(cur); else render();
+}
+
+// 단어를 칸 key의 idx 위치에 넣기 (칸 안에서 옮길 때 자리 보정)
+function move(uid, key, idx) {
+  if (graded || !uid) return;
+  let oldKey = null, oldIdx = -1;
+  KEYS.forEach(k => { const i = placed[k].indexOf(uid); if (i > -1) { oldKey = k; oldIdx = i; placed[k].splice(i, 1); } });
+  if (oldKey === key && oldIdx < idx) idx--;
+  idx = Math.min(Math.max(idx, 0), placed[key].length);
+  placed[key].splice(idx, 0, uid);
+  selected = null; render();
+}
+function unplace(uid) {
+  if (graded) return;
+  KEYS.forEach(k => { placed[k] = placed[k].filter(u => u !== uid); });
+  if (selected === uid) selected = null;
+  render();
+}
+function swordClick(uid, key, idx) {
+  if (graded) return;
+  if (selected) move(selected, key, idx);
+  else unplace(uid);
+}
+
+// 채점: 칸마다 단어 순서까지 정답 문장과 같은지 확인
+function check() {
+  if (graded || !cur) return;
+  graded = true;
+  let ok = 0; const res = {};
+  KEYS.forEach(k => {
+    const exp = tokens(solOf(cur)[k]);
+    const got = wordsIn(k);
+    const good = got.length === exp.length && got.every((c, i) => c.sol === cur && c.type === k && c.text === exp[i]);
+    res[k] = {good, got, exp}; if (good) ok++;
+  });
+  lastRes = res;
+  totalSlots += 3; correctSlots += ok;
+  stats[cur] = {status: ok === 3 ? 'done' : 'wrong'};
+  render();
+}
+
+// 틀린 칸: 처음 어긋난 자리를 짚어 주는 해설
+function feedback(k) {
+  const {got, exp} = lastRes[k];
+  if (!got.length) return '이 칸에 단어를 끌어 놓아 문장을 만드세요.';
+  const n = Math.max(got.length, exp.length);
+  for (let i = 0; i < n; i++) {
+    if (i >= got.length) return `'${exp[i]}' 단어가 빠졌습니다. (${i+1}번째 자리)`;
+    const g = got[i];
+    if (exp[i] === undefined) return `'${g.text}'는 이 문장에 필요 없는 단어입니다.`;
+    if (g.text !== exp[i]) {
+      if (g.sol !== cur) return `'${g.text}'는 ${solOf(g.sol).name}의 단어입니다.`;
+      if (g.type !== k) return `'${g.text}'는 '${TYPES[g.type]}' 문장의 단어입니다.`;
+      return `${i+1}번째 단어는 '${exp[i]}'이어야 합니다.`;
+    }
+  }
+  return '';
+}
+
+// 칸 힌트가 켜져 있으면 현재 솔루션의 해당 종류 조각에 색을 입힘
+const hlc = c => (c.sol === cur && typeHint[c.type]) ? ` hl-${c.type}` : '';
+function wordHTML(c, k, i) {
+  if (k === undefined) {
+    const sel = selected === c.uid ? ' sel' : '';
+    return `<span class="chip${sel}${hlc(c)}" role="button" tabindex="0" draggable="${!graded}" data-act="pick" data-v="${c.uid}" data-uid="${c.uid}">${esc(c.text)}</span>`;
+  }
+  return `<span class="chip in${hlc(c)}" role="button" tabindex="0" draggable="${!graded}" data-act="sword" data-v="${c.uid}" data-uid="${c.uid}" data-key="${k}" data-idx="${i}" data-drop="${k}:${i}">${esc(c.text)}</span>`;
+}
+
+// ----- 타자 연습 모드 -----
+function promptHTML(k) {
+  const t = solOf(cur)[k], v = typed[k];
+  return [...t].map((ch, i) => {
+    if (i >= v.length) return `<span class="pend">${esc(ch)}</span>`;
+    return `<span class="${v[i] === ch ? 'ok-c' : 'bad-c'}">${esc(ch)}</span>`;
+  }).join('');
+}
+function typeStatus() {
+  const s = solOf(cur);
+  let match = 0, total = 0;
+  KEYS.forEach(k => {
+    const t = s[k], v = typed[k];
+    total += v.length;
+    for (let i = 0; i < Math.min(t.length, v.length); i++) if (v[i] === t[i]) match++;
+  });
+  const min = typeStart ? (Date.now() - typeStart) / 60000 : 0;
+  const cpm = min > 0 ? Math.round(total / min) : 0;
+  const acc = total ? Math.round(match / total * 100) : 100;
+  return `타수 <b>${cpm}</b>타/분 · 정확도 <b>${acc}%</b>${typeDone ? ' · <b>완료!</b>' : ''}`;
+}
+function typeHTML() {
+  const s = solOf(cur);
+  const rows = KEYS.map(k => `<div class="tline"><div class="slot-head"><b>${TYPES[k]}</b></div>
+    <p class="tprompt" id="tp-${k}">${hint ? promptHTML(k) : '<span class="muted">힌트를 켜면 문장이 보입니다</span>'}</p>
+    <input class="tinput" data-tline="${k}" value="${esc(typed[k])}" ${typeDone ? 'disabled' : ''} autocomplete="off" spellcheck="false" placeholder="위 문장을 그대로 입력하세요"></div>`).join('');
+  return `<p class="meta">타자 연습</p><h2>${esc(s.name)}</h2>
+    <p class="muted">아래 문장을 띄어쓰기와 문장부호까지 똑같이 입력하세요. 초록은 맞은 글자, 빨강은 틀린 글자입니다.</p>
+    ${rows}
+    <p class="status" id="tstat">${typeStatus()}</p>
+    <div class="actions"><button class="btn" data-act="tretry">다시 치기</button><button class="btn primary" data-act="rand">다음 랜덤 문제</button></div>`;
+}
+
+function introHTML() {
+  return `<div class="intro"><h2>솔루션을 고르거나 랜덤 문제를 시작하세요</h2>
+  <p>단어 카드를 끌어 정의·기능·용도 칸에 넣으면 문장이 완성됩니다. 단어 순서까지 맞아야 정답입니다. 다른 솔루션의 함정 단어가 섞여 있으니 주의하세요.</p></div>`;
+}
+
+function mainHTML() {
+  const s = solOf(cur);
+  const used = new Set([...placed.d, ...placed.f, ...placed.u]);
+  const pool = chips.filter(c => !used.has(c.uid));
+  const slots = KEYS.map(k => {
+    const words = placed[k].map((u, i) => wordHTML(chipByUid(u), k, i)).join('');
+    const cls = graded ? (lastRes[k].good ? ' ok' : ' bad') : '';
+    return `<div class="slot${cls}">
+      <div class="slot-head"><b>${TYPES[k]}</b><span class="muted">${HINTS[k]}</span><button class="btn small${typeHint[k] ? ' on-hint' : ''}" data-act="thint" data-v="${k}">${TYPES[k]} 힌트 ${typeHint[k] ? '끄기' : '켜기'}</button></div>
+      <div class="slot-body" data-act="body" data-v="${k}" data-drop="${k}:end">${words || '<span class="empty">단어를 끌어 여기에 놓으세요</span>'}</div>
+      ${graded && !lastRes[k].good ? `<p class="fb">${esc(feedback(k))}</p>` : ''}
+    </div>`;
+  }).join('');
+  const selWord = selected ? chipByUid(selected) : null;
+  const status = selWord ? `<p class="status">선택됨: <b>${esc(selWord.text)}</b> · 칸을 누르면 넣어집니다. 단어 사이를 누르면 그 자리에 들어갑니다.</p>` : '<p class="status"></p>';
+  const summary = graded ? `<div class="summary"><p class="label" style="margin:0">완성 요약 문단</p>
+    <p>${esc(s.name)}은(는) ${esc(s.d)}. 주요 기능은 ${esc(s.f)}. 주로 ${esc(s.u)}.</p></div>` : '';
+  return `
+  <p class="meta">${GROUPS[s.g]}</p>
+  <h2>${esc(s.name)}</h2>
+  ${hint ? `<p class="kw">키워드: ${s.kw.map(esc).join(', ')}</p>` : ''}
+  <div class="slots">${slots}</div>
+  ${status}
+  <div class="label">조각 카드${pool.length ? ` (${pool.length}개 남음)` : ''}</div>
+  <div class="pool" data-drop="pool">${pool.length ? pool.map(c => wordHTML(c)).join('') : '<span class="muted">모든 단어를 배치했습니다. 정답을 확인하세요.</span>'}</div>
+  <div class="actions">
+    <button class="btn primary" data-act="check" ${graded ? 'disabled' : ''}>정답 확인</button>
+    <button class="btn" data-act="reset">다시 놓기</button>
+    <button class="btn" data-act="rand">다음 랜덤 문제</button>
+  </div>
+  ${summary}`;
+}
+
+function progressHTML() {
+  const done = Object.values(stats).filter(s => s.status === 'done').length;
+  const wrong = Object.keys(stats).filter(id => stats[id].status === 'wrong');
+  const acc = totalSlots ? Math.round(correctSlots / totalSlots * 100) : 0;
+  return `<div class="stat"><span><b>${done}</b> / ${SOLUTIONS_DATA.length} 완료</span><span>정답률 <b>${acc}%</b></span></div>
+  <div class="bar"><i style="width:${done / SOLUTIONS_DATA.length * 100}%"></i></div>
+  <p class="label">틀린 솔루션 ${wrong.length}개</p>
+  ${wrong.map(id => `<div class="retry"><span>${esc(solOf(id).name)}</span><button class="btn small" data-act="solo" data-v="${id}">다시 풀기</button></div>`).join('') || '<p class="muted">아직 틀린 솔루션이 없습니다.</p>'}`;
+}
+
+function render() {
+  $('#list').innerHTML = GROUPS.map((g, gi) =>
+    `<div class="group">${g}</div>` +
+    SOLUTIONS_DATA.filter(s => s.g === gi).map(s => {
+      const st = stats[s.id] ? stats[s.id].status : 'none';
+      return `<button class="sol ${st}${s.id === cur ? ' cur' : ''}" data-act="solo" data-v="${s.id}"><span class="dot"></span>${esc(s.name)}</button>`;
+    }).join('')
+  ).join('');
+  $('#prog').innerHTML = progressHTML();
+  $('#main').innerHTML = cur ? (mode === 'type' ? typeHTML() : mainHTML()) : introHTML();
+  $('#hintBtn').textContent = hint ? '힌트 끄기' : '힌트 켜기';
+  document.querySelectorAll('[data-act="diff"]').forEach(b => b.classList.toggle('on', mode === 'type' ? b.dataset.v === 'type' : b.dataset.v === level));
+}
+
+// ----- 이벤트 (클릭 · 드래그 앤 드롭 모두 지원) -----
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const v = el.dataset.v;
+  switch (el.dataset.act) {
+    case 'solo':   startRound(v); break;
+    case 'rand':   startRound(SOLUTIONS_DATA[Math.floor(Math.random() * SOLUTIONS_DATA.length)].id); break;
+    case 'pick':   pickWord(v); break;
+    case 'sword':  swordClick(v, el.dataset.key, +el.dataset.idx); break;
+    case 'body':   if (selected) move(selected, v, placed[v].length); break;
+    case 'check':  check(); break;
+    case 'reset':  KEYS.forEach(k => placed[k] = []); graded = false; lastRes = null; selected = null; render(); break;
+    case 'hint':   hint = !hint; render(); break;
+    case 'diff':   setLevel(v); break;
+    case 'thint':  typeHint[v] = !typeHint[v]; render(); break;
+    case 'tretry': typed = {d:'', f:'', u:''}; typeStart = null; typeDone = false; render(); break;
+  }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('chip')) {
+    e.preventDefault(); e.target.click();
+  }
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.tline;
+  if (!k || mode !== 'type') return;
+  typed[k] = e.target.value;
+  if (!typeStart) typeStart = Date.now();
+  if (KEYS.every(x => typed[x] === solOf(cur)[x])) { typeDone = true; render(); return; }
+  if (hint) $('#tp-' + k).innerHTML = promptHTML(k);
+  $('#tstat').innerHTML = typeStatus();
+});
+document.addEventListener('dragstart', e => {
+  const c = e.target.closest('.chip');
+  if (!c || graded) { e.preventDefault(); return; }
+  e.dataTransfer.setData('text/plain', c.dataset.uid);
+  selected = null;
+});
+document.addEventListener('dragover', e => { if (e.target.closest('[data-drop]')) e.preventDefault(); });
+document.addEventListener('drop', e => {
+  const zone = e.target.closest('[data-drop]');
+  if (!zone) return;
+  e.preventDefault();
+  const uid = e.dataTransfer.getData('text/plain');
+  const target = zone.dataset.drop;
+  if (target === 'pool') return unplace(uid);
+  const [key, idx] = target.split(':');
+  move(uid, key, idx === 'end' ? placed[key].length : +idx);
+});
+
+render();
+</script>
+</body>
+</html>
