@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>컴퓨터 구조 · 객관식 연습문제</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"SF Pro Display"',
+              '"SF Pro Text"',
+              '"Apple SD Gothic Neo"',
+              '"Malgun Gothic"',
+              'Inter',
+              'sans-serif'
+            ],
+            mono: [
+              '"SF Mono"',
+              'Menlo',
+              'Monaco',
+              'Consolas',
+              'monospace'
+            ]
+          },
+          boxShadow: {
+            'macos': '0 24px 60px -12px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08)',
+            'macos-dark': '0 24px 60px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12)',
+            'card': '0 2px 10px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05)',
+            'card-dark': '0 2px 12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background: radial-gradient(circle at 15% 15%, #dbeafe 0%, #ede9fe 38%, #f1f5f9 75%, #e2e8f0 100%);
+      transition: background 0.3s ease;
+    }
+
+    .dark body {
+      background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0f172a 45%, #090d16 100%);
+    }
+
+    .macos-sidebar {
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+
+    .macos-titlebar {
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.65);
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: slideFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 lg:p-6 text-slate-800 dark:text-slate-100 select-none">
+
+  <!-- macOS 메인 윈도우 컨테이너 -->
+  <div id="app-window" class="w-full max-w-[1360px] h-screen sm:h-[calc(100vh-2rem)] lg:h-[calc(100vh-3rem)] flex flex-col sm:rounded-2xl overflow-hidden bg-white/80 dark:bg-[#1c1c1e]/90 shadow-macos dark:shadow-macos-dark border border-white/60 dark:border-white/10 transition-colors duration-200">
+
+    <!-- 상단 macOS 타이틀바 -->
+    <header class="macos-titlebar h-13 min-h-[52px] px-4 flex items-center justify-between bg-white/75 dark:bg-[#2c2c2e]/80 border-b border-slate-200/80 dark:border-white/10 z-20">
+      <!-- 좌측: 트래픽 라이트 버튼 & 모바일 사이드바 토글 -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 group">
+          <span class="w-3 h-3 rounded-full bg-[#ff5f56] border border-[#e0443e] shadow-inner"></span>
+          <span class="w-3 h-3 rounded-full bg-[#ffbd2e] border border-[#dea123] shadow-inner"></span>
+          <span class="w-3 h-3 rounded-full bg-[#27c93f] border border-[#1aab29] shadow-inner"></span>
+        </div>
+        <button id="mobile-sidebar-btn" onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition" aria-label="문제 목록 열기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-md bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+            🖥️
+          </div>
+          <h1 class="text-sm sm:text-[15px] font-semibold tracking-tight text-slate-800 dark:text-slate-100 truncate">
+            컴퓨터 구조 <span class="text-slate-400 dark:text-slate-500 font-normal mx-1">·</span> <span class="hidden xs:inline text-slate-600 dark:text-slate-300 font-medium">4지선다 객관식 연습</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- 중앙: 진행률 및 정답률 배지 -->
+      <div class="hidden md:flex items-center gap-3">
+        <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100/90 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-medium">
+          <span class="text-slate-500 dark:text-slate-400">진행률</span>
+          <span id="header-progress-text" class="font-semibold text-slate-800 dark:text-slate-100">0 / 53</span>
+          <div class="w-20 h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+            <div id="header-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="header-accuracy-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-xs font-semibold">
+          정답률 0%
+        </div>
+      </div>
+
+      <!-- 우측: 다크모드 토글 & 초기화 버튼 -->
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-100/80 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/15 border border-slate-200/70 dark:border-white/10 text-xs font-medium flex items-center gap-1.5 transition" title="라이트/다크 모드 전환">
+          <span id="theme-icon">🌙</span>
+          <span class="hidden sm:inline" id="theme-label">다크</span>
+        </button>
+        <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-medium transition flex items-center gap-1" title="모든 풀이 기록 초기화">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span>초기화</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 본문 영역 (좌측 사이드바 + 우측 문제 영역) -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+      <!-- 모바일 사이드바 백드롭 -->
+      <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-30 lg:hidden"></div>
+
+      <!-- 좌측 macOS 반투명 사이드바 -->
+      <aside id="sidebar" class="macos-sidebar fixed lg:static inset-y-0 left-0 w-80 max-w-[85vw] bg-slate-50/90 dark:bg-[#242426]/90 border-r border-slate-200/80 dark:border-white/10 flex flex-col z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+        
+        <!-- 사이드바 상단 컨트롤 -->
+        <div class="p-3.5 border-b border-slate-200/70 dark:border-white/10 space-y-2.5">
+          <!-- 필터 세그먼트 컨트롤 -->
+          <div class="grid grid-cols-3 p-0.5 rounded-lg bg-slate-200/70 dark:bg-black/30 text-xs font-medium">
+            <button id="filter-all" onclick="setFilter('all')" class="py-1.5 rounded-md transition-all text-center">전체</button>
+            <button id="filter-wrong" onclick="setFilter('wrong')" class="py-1.5 rounded-md transition-all text-center flex items-center justify-center gap-1">
+              <span>오답</span>
+              <span id="wrong-tab-count" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold hidden">0</span>
+            </button>
+            <button id="filter-unanswered" onclick="setFilter('unanswered')" class="py-1.5 rounded-md transition-all text-center">안 푼</button>
+          </div>
+
+          <!-- 단원별 필터 드롭다운 -->
+          <div class="relative">
+            <select id="chapter-select" onchange="setChapterFilter(this.value)" class="w-full appearance-none pl-3 pr-8 py-1.5 rounded-lg bg-white dark:bg-[#323234] border border-slate-200/90 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition cursor-pointer">
+              <option value="all">전체 단원 (총 53문항)</option>
+              <option value="01. 논리회로 · 컴퓨터 구조">01. 논리회로 · 컴퓨터 구조 (1~10)</option>
+              <option value="02. 비트 연산 · 시프트">02. 비트 연산 · 시프트 (11~14)</option>
+              <option value="03. 기억장치 · 캐시 메모리">03. 기억장치 · 캐시 메모리 (15~23)</option>
+              <option value="04. 명령어 사이클 · 파이프라이닝">04. 명령어 사이클 · 파이프라이닝 (24~35)</option>
+              <option value="05. 병렬 처리 · 다중 프로세서">05. 병렬 처리 · 다중 프로세서 (36~44)</option>
+              <option value="06. 인터럽트 · 입출력 제어">06. 인터럽트 · 입출력 제어 (45~53)</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+
+          <!-- 범례 -->
+          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1 pt-0.5">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-white/10 inline-block"></span>안 품</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>정답</span>
+            <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>오답</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border-2 border-blue-500 inline-block"></span>현재</span>
+          </div>
+        </div>
+
+        <!-- 전체 문제 번호 네비게이터 (스크롤 영역) -->
+        <div id="question-navigator" class="flex-1 overflow-y-auto p-3"></div>
+
+        <!-- 사이드바 하단 실시간 요약 -->
+        <div class="p-3 border-t border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-black/20">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+              <div class="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">맞힘</div>
+              <div id="stat-correct" class="text-base font-bold text-emerald-600 dark:text-emerald-400">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
+              <div class="text-[11px] text-rose-700 dark:text-rose-300 font-medium">틀림</div>
+              <div id="stat-wrong" class="text-base font-bold text-rose-600 dark:text-rose-400">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-200/60 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+              <div class="text-[11px] text-slate-600 dark:text-slate-400 font-medium">남음</div>
+              <div id="stat-remaining" class="text-base font-bold text-slate-700 dark:text-slate-200">53</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 우측 메인 문제 풀이 영역 -->
+      <main class="flex-1 flex flex-col overflow-hidden bg-white/60 dark:bg-[#18181a]/60">
+        
+        <!-- 문제 스크롤 영역 -->
+        <div id="main-scroll" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 select-text">
+          <div id="question-container" class="max-w-3xl mx-auto space-y-5 pb-6"></div>
+        </div>
+
+        <!-- 하단 네비게이션 바 -->
+        <footer class="px-4 sm:px-6 py-3 bg-white/80 dark:bg-[#242426]/85 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-prev" onclick="navigateQuestion(-1)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              <span>이전 문제</span>
+            </button>
+            <button id="btn-next" onclick="navigateQuestion(1)" class="px-3.5 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-medium shadow-sm transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+              <span>다음 문제</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <button id="btn-next-wrong" onclick="goToNextWrong()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>다음 오답으로 이동</span>
+          </button>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- macOS 스타일 커스텀 초기화 확인 모달 -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white/95 dark:bg-[#2c2c2e]/95 border border-slate-200/80 dark:border-white/15 shadow-2xl p-6 text-center animate-fade-in">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-2xl">
+        ⚠️
+      </div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1.5">풀이 기록을 초기화할까요?</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
+        지금까지 풀었던 모든 53문항의 정답·오답 기록이 삭제되며 되돌릴 수 없습니다.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeResetModal()" class="py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-sm font-medium transition">
+          취소
+        </button>
+        <button onclick="confirmReset()" class="py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold shadow-sm transition">
+          전체 초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-lg backdrop-blur-md transition-all">
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 컴퓨터 구조 전체 53문항 데이터
+    // =========================================================================
+    const RAW_QUESTIONS = [
+      {
+        q: "4개의 입력선 중 하나를 선택해 한 개의 출력선으로 내보내는 멀티플렉서(MUX)를 설계하려 한다. 입력을 선택하는 데 필요한 선택 신호선의 최소 개수는?",
+        o: ["1개", "3개", "4개", "2개"], a: 3,
+        why: "입력이 2^k개이면 선택선은 k개가 필요하다. 4개 입력은 2^2이므로 선택선 2개면 충분하다.",
+        wrong: "① 1개는 2개 입력만 고를 수 있다.\n② 3개는 최소가 아니다(8개 입력까지 처리 가능).\n③ 4개는 16개 입력까지 처리하는 과잉 설계다.",
+        part: "멀티플렉서(MUX)"
+      },
+      {
+        q: "디멀티플렉서(DEMUX)에 대한 설명으로 가장 적절한 것은?",
+        o: [
+          "여러 입력 중 하나를 골라 한 개의 출력선으로 내보내는 회로이다.",
+          "입력 선택기 역할을 하며, 출력을 선택하는 기능은 없다.",
+          "한 개의 입력선으로 받은 정보를 선택 신호에 따라 여러 출력선 중 하나로 보내는 회로이다.",
+          "순차 논리 회로로 구현되며 기억 기능을 가진다."
+        ],
+        a: 2,
+        why: "디멀티플렉서는 하나의 입력 정보를 선택 신호에 따라 여러 출력선 중 하나로 보낸다.",
+        wrong: "① 입력을 골라 출력하는 것은 멀티플렉서(MUX)의 설명이다. 헷갈리기 쉬운 함정이다.\n② 파일에서 디멀티플렉서는 출력 선택기로 소개되므로 출력 선택 기능이 있다.\n④ 디멀티플렉서는 조합 논리 회로다.",
+        part: "디멀티플렉서(DEMUX)"
+      },
+      {
+        q: "입력선 1개와 선택선 2개를 가진 디멀티플렉서는 2×4 디코더와 같은 구조로 볼 수 있다. 이 디멀티플렉서의 출력선 개수는?",
+        o: ["2개", "8개", "4개", "1개"], a: 2,
+        why: "파일에서 DEMUX를 2×4 디코더로 본다. 선택선 2개면 출력선은 2² = 4개다.",
+        wrong: "① 2개는 선택선 1개일 때의 출력 수다.\n② 8개는 선택선 3개일 때의 출력 수다.\n④ 1개는 선택 기능이 없는 경우다.",
+        part: "디멀티플렉서(DEMUX), 2×4 디코더 구조"
+      },
+      {
+        q: "CPU 내부의 ALU, 레지스터, 제어 장치 등을 서로 연결하는 통로를 무엇이라 하는가?",
+        o: ["외부 버스", "주소 버스", "내부 버스", "입출력 버스"], a: 2,
+        why: "내부 버스는 프로세서 내부 장치들을 연결하는 통로다.",
+        wrong: "① 외부 버스는 프로세서와 메모리, 입출력 같은 핵심 장치를 연결한다.\n② 주소 버스는 주소 전달용 선이며 장치 내부 연결을 가리키지 않는다.\n④ 입출력 버스는 외부 장치와의 통신에 쓰인다.",
+        part: "컴퓨터 기본 구조 – 버스"
+      },
+      {
+        q: "컴퓨터의 3가지 핵심 장치(프로세서, 메모리, 입출력 장치)에 속하지 않는 것은?",
+        o: ["프로세서", "입출력 장치", "레지스터", "주기억 장치"], a: 2,
+        why: "컴퓨터의 3가지 핵심 장치는 프로세서, 메모리, 입출력 장치다. 레지스터는 프로세서 내부의 구성 요소다.",
+        wrong: "① 프로세서, ② 입출력 장치, ④ 주기억 장치(메모리)는 모두 핵심 장치다.",
+        part: "컴퓨터 기본 구조 – 핵심 장치"
+      },
+      {
+        q: "프로세서의 구성 요소에 대한 설명으로 옳은 것은?",
+        o: [
+          "산술 연산은 CU가, 제어 신호 생성은 ALU가 담당한다.",
+          "ALU는 산술 연산을, CU는 제어 신호 생성을 담당한다.",
+          "ALU와 CU 모두 명령어의 주소를 저장하는 레지스터 역할을 한다.",
+          "CU는 메모리 주소를 저장하고, ALU는 명령어를 해독한다."
+        ],
+        a: 1,
+        why: "ALU는 산술 연산을, CU는 제어 장치로서 명령을 해석해 제어 신호를 내보낸다.",
+        wrong: "① ALU와 CU의 역할을 바꿔 쓴 함정이다.\n③ 두 장치 모두 레지스터가 아니다.\n④ CU와 ALU의 역할을 뒤바꾸었고, 명령 해독은 CU와 IR이 담당한다.",
+        part: "프로세서의 구성 요소 (ALU, CU)"
+      },
+      {
+        q: "CPU가 주기억장치의 특정 주소에서 데이터를 읽을 때, 접근할 주소를 임시로 보관하는 레지스터와 읽어 온 데이터를 임시로 보관하는 레지스터를 순서대로 짝지은 것은?",
+        o: ["MAR, MBR", "MBR, MAR", "PC, IR", "AC, FR"], a: 0,
+        why: "MAR은 메모리 주소를, MBR은 메모리에서 읽거나 쓸 데이터를 보관한다.",
+        wrong: "② 순서를 뒤바꾼 함정이다.\n③ PC는 다음 명령 주소, IR은 명령어 해독용 레지스터다.\n④ AC는 연산 값 보관, FR은 상태 표시용이다.",
+        part: "레지스터 종류 (MAR, MBR)"
+      },
+      {
+        q: "다음에 실행할 명령어의 주소를 가리키는 레지스터와, 가져온 명령어를 보관하여 해독에 사용하는 레지스터를 순서대로 짝지은 것은?",
+        o: ["MAR, IR", "IR, PC", "PC, IR", "PC, MBR"], a: 2,
+        why: "PC는 다음에 실행할 명령의 주소를, IR은 현재 명령을 보관해 해독에 쓴다.",
+        wrong: "① MAR은 주소 저장용이므로 맞지 않다.\n② 순서가 뒤바뀌었다.\n④ MBR은 데이터 저장용이므로 IR의 역할이 아니다.",
+        part: "레지스터 종류 (PC, IR)"
+      },
+      {
+        q: "덧셈·뺄셈 같은 연산 과정에서 피연산자와 중간 결과를 임시로 보관하는 레지스터는?",
+        o: ["MBR", "PC", "IR", "AC"], a: 3,
+        why: "AC는 연산을 위해 값을 저장하는 레지스터다. 최종 결과는 MBR을 거쳐 주기억장치로 전송된다는 점에서 MBR과 혼동하기 쉽다.",
+        wrong: "① MBR은 데이터 전송용 버퍼이며, 연산 중간값을 보관하는 용도가 아니다.\n② PC는 명령 주소를 저장한다.\n③ IR은 명령어를 해독하기 위해 보관한다.",
+        part: "레지스터 종류 (AC)"
+      },
+      {
+        q: "연산 결과가 0인지, 음수인지, 자리올림이 발생했는지와 같은 연산 결과 및 현재 상태를 비트 단위로 표시해 저장하는 레지스터는?",
+        o: ["IR", "FR", "MAR", "AC"], a: 1,
+        why: "FR(플래그 레지스터)은 연산 결과와 현재 상태를 1비트 단위로 표시해 저장한다.",
+        wrong: "① IR은 명령어를 보관한다.\n③ MAR은 주소를 저장한다.\n④ AC는 연산 값을 보관한다.",
+        part: "레지스터 종류 (FR)"
+      },
+      {
+        q: "8비트 데이터 10110111에서 상위 4비트는 그대로 두고 하위 4비트만 모두 0으로 만들려 한다. 적절한 연산과 마스크는?",
+        o: ["OR 11110000", "AND 11110000", "AND 00001111", "OR 00001111"], a: 1,
+        why: "하위 4비트를 0으로 만들려면 AND 연산에 하위 4비트가 0인 마스크를 쓴다. 상위 4비트는 1을 유지해야 하므로 마스크는 11110000이다. 파일에서 AND는 1을 제거하는 연산이다.",
+        wrong: "① OR은 1을 삽입하는 연산이므로 하위 비트를 지울 수 없다.\n③ 마스크의 상위와 하위가 반대여서 상위 4비트가 지워진다.\n④ OR 연산은 1을 넣으므로 목적과 맞지 않는다.",
+        part: "2항 연산 (AND)"
+      },
+      {
+        q: "10100000에서 하위 2비트만 1로 세우고 나머지 비트는 그대로 두려 한다. 적절한 연산과 마스크는?",
+        o: ["AND 00000011", "OR 11111100", "OR 00000011", "AND 11111100"], a: 2,
+        why: "특정 비트를 1로 세우는 것은 OR 연산이다. 하위 2비트만 1이 되도록 마스크는 00000011이다.",
+        wrong: "① AND는 비트를 지우는 연산이다.\n② 상위 비트가 바뀌고 하위 비트가 설정되지 않는다.\n④ AND 마스크가 반대로 되어 있어 상위 비트만 남기고 하위를 지운다.",
+        part: "2항 연산 (OR)"
+      },
+      {
+        q: "부호 있는 8비트 정수 −8(11111000)을 1비트 우 시프트(>> 1, 부호 유지) 하면 결과는?",
+        o: ["11110000", "01111100", "11111100", "00000100"], a: 2,
+        why: "우 시프트는 2의 k제곱으로 나누며 부호를 유지한다. −8을 1비트 우 시프트하면 −4이고, 8비트 2의 보수로 11111100이다.",
+        wrong: "① 11110000은 −16으로, 1비트가 아니라 더 많이 밀린 결과다.\n② 부호 비트가 0으로 채워진 논리 시프트 결과로 양수가 되어 틀리다.\n④ 양수 4이므로 부호가 유지되지 않았다.",
+        part: "단항 연산 (우 시프트)"
+      },
+      {
+        q: "양의 정수 5를 2비트 좌 시프트(<< 2) 하면 결과 값은?",
+        o: ["10", "20", "1", "40"], a: 1,
+        why: "좌 시프트는 2의 k제곱을 곱한다. 5 × 2² = 20이며, 이진수로는 00010100이다.",
+        wrong: "① 5 × 2는 10이므로 1비트만 시프트한 값이다.\n③ 우 시프트 결과(5 ÷ 4 = 1)다.\n④ 5 × 2³ = 40이므로 시프트를 한 번 더 한 값이다.",
+        part: "단항 연산 (좌 시프트)"
+      },
+      {
+        q: "기억장치 시스템에 대한 설명으로 옳은 것은?",
+        o: [
+          "속도가 빠를수록 가격이 낮아진다.",
+          "가격과 속도는 비례하고, 용량과 속도는 반비례한다.",
+          "가격과 속도는 반비례하고, 용량과 속도는 비례한다.",
+          "용량이 클수록 속도가 빨라진다."
+        ],
+        a: 1,
+        why: "파일에 따르면 가격과 속도는 비례하고, 용량과 속도는 반비례한다. 빠를수록 비싸고, 용량이 클수록 느리다.",
+        wrong: "① 속도가 빠를수록 가격이 높아진다.\n③ 비례와 반비례가 서로 뒤바뀌었다.\n④ 용량과 속도는 반비례하므로 용량이 클수록 느려진다.",
+        part: "기억 장치 시스템"
+      },
+      {
+        q: "주소버스 길이가 20비트, 워드당 비트 수가 32비트인 주기억장치에서 MAR의 비트 수 n과 MBR의 비트 수 m을 옳게 짝지은 것은?",
+        o: ["n=32, m=20", "n=20, m=20", "n=20, m=32", "n=10, m=32"], a: 2,
+        why: "MAR의 비트 수 n은 주소버스의 길이이므로 20이고, MBR의 비트 수 m은 워드당 비트 수이므로 32다.",
+        wrong: "① n과 m을 뒤바꾸었다.\n② m을 주소버스 길이로 잘못 계산했다.\n④ n을 주소버스 길이와 다르게 잘못 제시했다.",
+        part: "주기억 장치 동작 (n, m)"
+      },
+      {
+        q: "캐시 메모리의 특징으로 가장 적절한 것은?",
+        o: [
+          "주기억장치보다 용량이 크고 속도가 느리다.",
+          "용량이 작고 속도가 느리지만 가격이 저렴하다.",
+          "주기억장치보다 용량은 작지만 속도가 빨라 CPU의 대기 시간을 줄인다.",
+          "주기억장치와 용량과 속도가 같으며 CPU 내부에만 존재한다."
+        ],
+        a: 2,
+        why: "캐시는 주기억장치보다 용량이 작지만 속도가 빨라 CPU의 대기 시간을 줄이기 위해 사용한다.",
+        wrong: "① 용량이 크고 느리다는 설명은 주기억장치의 특징이다.\n② 캐시는 가격이 비싸므로 저렴하다는 설명은 틀리다.\n④ 캐시는 CPU 가까이에 있지만 용량과 속도가 주기억장치와 같지 않다.",
+        part: "캐시의 개요"
+      },
+      {
+        q: "CPU가 요청한 데이터가 캐시에 있어 캐시에서 바로 읽어 오는 상태를 무엇이라 하며, 이때 주기억장치에 접근이 필요한가?",
+        o: [
+          "캐시 히트, 주기억장치 접근 불필요",
+          "캐시 미스, 주기억장치 접근 불필요",
+          "캐시 히트, 주기억장치 접근 필요",
+          "캐시 미스, 주기억장치 접근 필요"
+        ],
+        a: 0,
+        why: "요청한 데이터가 캐시에 있으면 캐시 히트이며, 주기억장치에 접근하지 않고 바로 읽는다.",
+        wrong: "② 미스는 데이터가 캐시에 없는 상태다.\n③ 히트인데 주기억장치에 접근한다고 한 것은 틀렸다.\n④ 미스이면서 주기억장치에 접근하지 않는 것은 불가능하다.",
+        part: "캐시의 동작 (히트, 미스)"
+      },
+      {
+        q: "배열의 원소를 A[0]부터 순서대로 읽는 반복문에서 A[5]를 읽은 직후 A[6]을 읽을 가능성이 높다. 이처럼 접근한 주소 주변이 곧 다시 사용될 가능성이 높은 성질은?",
+        o: ["시간적 지역성", "공간적 지역성", "쓰기 지역성", "순차 지역성"], a: 1,
+        why: "접근한 주소 주변의 데이터가 곧 쓰일 가능성이 높은 것은 공간적 지역성이다. 캐시는 1개 워드를 요청받으면 블록째로 가져온다.",
+        wrong: "① 시간적 지역성은 같은 주소를 다시 쓰는 성질이다.\n③, ④ 파일에 없는 용어로 정답이 아니다.",
+        part: "참조 지역성 (공간적 지역성)"
+      },
+      {
+        q: "반복문 안에서 같은 변수를 계속 참조하는 프로그램에서 캐시가 가득 찼을 때 블록을 교체하려 한다. 시간적 지역성을 활용하려면 어떤 기준으로 제거할 블록을 골라야 하는가?",
+        o: [
+          "가장 먼저 들어온 블록을 제거한다.",
+          "참조 횟수가 가장 적은 블록을 제거한다.",
+          "가장 최근에 사용한 블록을 제거한다.",
+          "가장 오랫동안 참조되지 않은 블록을 제거한다."
+        ],
+        a: 3,
+        why: "같은 주소를 반복해서 참조하는 시간적 지역성을 활용하려면 가장 오랫동안 쓰이지 않은 블록을 제거하는 LRU 알고리즘을 쓴다.",
+        wrong: "① FIFO는 들어온 순서만 보고 최근 사용 여부를 반영하지 않는다.\n② LFU는 참조 횟수를 기준으로 하므로 파일의 LRU 기준과 다르다.\n③ 가장 최근에 쓴 블록은 곧 다시 쓰일 가능성이 높아 제거하면 안 된다.",
+        part: "참조 지역성 (시간적 지역성, LRU)"
+      },
+      {
+        q: "캐시 설계의 공통 목표로 옳은 것은?",
+        o: [
+          "캐시 용량을 최대한 키워 미스 자체를 없앤다.",
+          "히트율을 극대화하고 접근 시간을 최소화한다.",
+          "쓰기 시간을 최대화하여 데이터 일관성을 높인다.",
+          "캐시 크기를 주기억장치와 같게 만들어 속도를 맞춘다."
+        ],
+        a: 1,
+        why: "캐시 설계의 공통 목표는 히트율을 극대화하고 시간을 최소화하는 것이다.",
+        wrong: "① 용량을 키우면 비용과 속도 문제가 생기며 캐시의 목적(작고 빠름)에도 맞지 않다.\n③ 쓰기 시간을 최대화하는 것은 목표가 될 수 없다.\n④ 캐시를 주기억장치 크기로 만들면 캐시의 의미가 없어진다.",
+        part: "캐시 설계 공통 목표"
+      },
+      {
+        q: "쓰기 정책 중 write-through에 대한 설명으로 옳은 것은?",
+        o: [
+          "캐시와 주기억장치의 내용이 항상 다르며 쓰기 시간이 짧다.",
+          "캐시와 주기억장치의 내용이 항상 같지만 쓰기 시간이 길어진다.",
+          "캐시 블록이 교체될 때에만 주기억장치를 갱신한다.",
+          "쓰기 시간이 짧고 캐시와 주기억장치의 내용이 항상 같다."
+        ],
+        a: 1,
+        why: "write-through는 쓰기 때 캐시와 주기억장치를 함께 갱신하므로 내용이 항상 같다. 대신 주기억장치 쓰기 때문에 쓰기 시간이 길어진다.",
+        wrong: "① 내용이 다르다는 것은 write-back의 특징이다.\n③ 교체 시에만 갱신하는 것은 write-back이다.\n④ 쓰기 시간이 짧다는 것도 write-back의 특징이다.",
+        part: "쓰기 정책 (Write-through)"
+      },
+      {
+        q: "하나의 캐시 블록에 같은 위치를 100번 연속으로 수정하는 작업이 있다. 블록이 교체될 때까지 주기억장치 갱신을 미루는 정책을 사용한다면 주기억장치 쓰기는 어떻게 되는가?",
+        o: [
+          "100번 모두 주기억장치에 반영된다.",
+          "블록이 교체될 때 한 번 정도만 반영되어 주기억장치 쓰기가 최소화된다.",
+          "주기억장치에는 전혀 반영되지 않는다.",
+          "캐시와 주기억장치의 내용이 항상 같아진다."
+        ],
+        a: 1,
+        why: "write-back은 캐시만 갱신하고 블록이 교체될 때 주기억장치에 반영한다. 100번의 쓰기를 한 번으로 줄일 수 있어 쓰기 시간이 짧다.",
+        wrong: "① 100번 모두 반영하는 것은 write-through의 동작이다.\n③ 블록이 교체될 때는 결국 주기억장치에 반영된다.\n④ write-back에서는 두 내용이 다를 수 있다.",
+        part: "쓰기 정책 (Write-back)"
+      },
+      {
+        q: "명령어 사이클에서 주기억장치로부터 명령어를 가져온 직후, IR에 있는 명령어의 연산 종류와 피연산자를 판별하는 단계는?",
+        o: ["인출", "해독", "실행", "인터럽트 처리"], a: 1,
+        why: "명령어를 가져온 뒤 IR에 있는 명령어를 해석하는 단계가 해독이다. 명령어 사이클은 인출, 해독, 실행 순으로 진행된다.",
+        wrong: "① 인출은 주기억장치에서 명령어를 가져오는 단계다.\n③ 실행은 해독 뒤에 오는 단계다.\n④ 인터럽트 처리는 명령어 사이클의 기본 단계가 아니다.",
+        part: "명령어 사이클"
+      },
+      {
+        q: "M[MAR]은 MAR에 들어 있는 주소의 데이터를 뜻한다. 주기억장치에서 명령어를 읽어 오는 마이크로 연산의 올바른 순서는?",
+        o: [
+          "MBR ← M[MAR], MAR ← PC",
+          "MAR ← PC, MBR ← M[MAR]",
+          "MBR ← PC, MAR ← M[MAR]",
+          "MAR ← M[MBR], PC ← MBR"
+        ],
+        a: 1,
+        why: "M[MAR]은 MAR의 주소를 사용하므로, MAR ← PC가 MBR ← M[MAR]보다 먼저 수행되어야 한다.",
+        wrong: "① 순서가 뒤바뀌어 MAR이 준비되기 전에 M[MAR]을 쓰게 된다.\n③ PC 값을 MBR에 넣고 M[MAR]을 MAR에 넣는 것은 잘못된 연산이다.\n④ M[MBR]처럼 주소 레지스터를 잘못 사용했다.",
+        part: "마이크로 연산 규칙 (순서 준수)"
+      },
+      {
+        q: "같은 클록 시점에 주기억장치의 한 위치에 대해 읽기와 쓰기 연산이 동시에 요청되면 문제가 생긴다. 이를 피하기 위한 규칙으로 옳은 것은?",
+        o: [
+          "두 연산이 모두 MBR을 사용하므로 MBR의 비트 수를 늘린다.",
+          "동시에 읽기와 쓰기를 하지 않도록 연산 순서를 조정한다.",
+          "캐시를 제거하여 충돌 자체를 없앤다.",
+          "파이프라인 단계를 늘려 쓰기 시간을 길게 만든다."
+        ],
+        a: 1,
+        why: "같은 시점에 읽기와 쓰기가 충돌하지 않도록 연산 순서를 조정해야 한다.",
+        wrong: "① MBR 비트 수를 늘리는 것은 충돌 해결과 무관하다.\n③ 캐시 제거는 충돌을 해결하지 않으며 목적에도 어긋난다.\n④ 파이프라인 단계를 늘리는 것은 충돌 회피 규칙과 관계없다.",
+        part: "마이크로 연산 규칙 (충돌 회피)"
+      },
+      {
+        q: "명령어 실행 사이클의 마이크로 연산 T1: MAR ← IR:operand, T2: MBR ← M[MAR], T3: R1 ← MBR에 대한 설명으로 옳은 것은?",
+        o: [
+          "R1의 값을 피연산자 주소의 주기억장치에 저장한다.",
+          "IR의 피연산자가 가리키는 주기억장치의 값을 R1에 적재한다.",
+          "PC의 값을 R1에 복사한 뒤 명령어를 인출한다.",
+          "IR의 명령어를 MBR로 옮겨 해독한다."
+        ],
+        a: 1,
+        why: "T1에서 주소를 MAR에 넣고, T2에서 그 주소의 값을 MBR로 읽고, T3에서 R1로 옮긴다. 따라서 피연산자가 가리키는 값을 R1에 적재하는 동작이다.",
+        wrong: "① 저장 방향이 반대다(R1 → 메모리).\n③ PC 복사는 이 마이크로 연산과 관계없다.\n④ 명령어를 해독하는 과정이 아니다.",
+        part: "명령어 실행 사이클 (T1~T3)"
+      },
+      {
+        q: "파이프라이닝에 대한 설명으로 가장 적절한 것은?",
+        o: [
+          "하나의 명령을 여러 프로세서가 나누어 동시에 완성하는 기법이다.",
+          "명령 실행을 여러 단계로 나누어, 서로 다른 명령의 단계들을 동시에 겹쳐 실행하는 기법이다.",
+          "명령을 인출하지 않고 메모리에 직접 연산하는 기법이다.",
+          "캐시 히트율을 높이기 위해 블록을 교체하는 기법이다."
+        ],
+        a: 1,
+        why: "파이프라이닝은 명령을 여러 단계로 나누어 서로 다른 명령의 단계들을 동시에 겹쳐 실행한다.",
+        wrong: "① 한 명령을 여러 프로세서가 처리하는 것은 병렬 처리 개념이다. 파이프라이닝은 한 프로세서 안에서 단계를 겹친다.\n③ 메모리 직접 연산은 파이프라이닝과 무관하다.\n④ 캐시 블록 교체는 캐시 기법이다.",
+        part: "파이프라이닝"
+      },
+      {
+        q: "I1: R1 ← R2 + R3, I2: R4 ← R1 + R5에서 I2가 R1의 값이 준비되기 전에 읽으려 한다. 이 상황의 해저드 종류와, 결과를 직접 전달하여 해결하는 방법을 옳게 짝지은 것은?",
+        o: [
+          "데이터 해저드 – 데이터 포워딩",
+          "제어 해저드 – 지연 슬롯",
+          "구조적 해저드 – 하버드 구조",
+          "데이터 해저드 – 지연 분기"
+        ],
+        a: 0,
+        why: "I2가 R1을 읽기 전에 I1이 R1을 쓰지 않아 생기는 문제는 데이터 해저드다. 결과를 ALU 출력에서 다음 명령의 입력으로 직접 전달하는 것이 데이터 포워딩이다.",
+        wrong: "② 지연 슬롯은 제어 해저드 해결 방법이다.\n③ 하버드 구조는 구조적 해저드 해결 방법이다.\n④ 지연 분기는 제어 해저드 해결 방법이다.",
+        part: "데이터 해저드, 해결 방법 (포워딩)"
+      },
+      {
+        q: "I1: R1 ← R2 + R3와 I2: R1 ← R4 × R5는 같은 레지스터 R1에 쓰기를 한다. 이 WAW 해저드를 해결하는 방법으로 가장 적절한 것은?",
+        o: [
+          "I2의 결과를 관련 없는 레지스터(예: R6)로 바꾸는 레지스터 재명명",
+          "두 명령 사이에 분기 예측 알고리즘을 적용한다.",
+          "지연 슬롯에 분기와 무관한 명령을 삽입한다.",
+          "하버드 구조로 명령어 메모리와 데이터 메모리를 분리한다."
+        ],
+        a: 0,
+        why: "두 명령이 같은 레지스터에 쓰기 때문에 생기는 WAW 해저드는 레지스터 재명명으로 해결한다.",
+        wrong: "② 분기 예측은 제어 해저드 해결 방법이다.\n③ 지연 슬롯은 제어 해저드에 쓰인다.\n④ 하버드 구조는 구조적 해저드에 쓰인다.",
+        part: "데이터 해저드, 해결 방법 (WAW/WAR, 레지스터 재명명)"
+      },
+      {
+        q: "데이터 해저드의 해결 방법 중, 파이프라인에 버블(빈 명령)을 삽입해 해당 단계를 지연시키는 방식은?",
+        o: ["데이터 포워딩", "Stall", "지연 슬롯", "레지스터 재명명"], a: 1,
+        why: "Stall은 파이프라인에 버블 명령을 넣어 단계를 지연시키는 방식이다.",
+        wrong: "① 포워딩은 결과를 직접 전달하는 방식이며 지연을 만들지 않는다.\n③ 지연 슬롯은 제어 해저드에서 분기와 무관한 명령을 채우는 방식이다.\n④ 레지스터 재명명은 WAW, WAR 해저드 해결법이다.",
+        part: "데이터 해저드, 해결 방법 (Stall)"
+      },
+      {
+        q: "분기 명령 바로 뒤의 자리에 분기 결과와 무관한 명령을 끼워 넣어 파이프라인 낭비를 줄이는 기법은?",
+        o: ["지연 슬롯", "지연 분기", "데이터 포워딩", "분기 예측"], a: 0,
+        why: "지연 슬롯은 분기 뒤 자리에 분기와 무관한 명령을 끼워 넣어 낭비를 줄인다.",
+        wrong: "② 지연 분기는 명령의 순서를 바꾸는 방식이라 '끼워 넣기'와 다르다. 두 기법을 헷갈리지 않도록 주의해야 한다.\n③ 데이터 포워딩은 데이터 해저드의 해결법이다.\n④ 분기 예측은 분기 방향을 추정하는 기법이다.",
+        part: "제어 해저드, 해결 방법 (지연 슬롯)"
+      },
+      {
+        q: "명령어의 프로그램 순서 자체를 재배치하여 분기로 인한 낭비를 줄이는 기법은?",
+        o: ["지연 슬롯", "데이터 포워딩", "Stall", "지연 분기"], a: 3,
+        why: "지연 분기는 프로그램의 명령 순서를 바꾸어 분기로 생기는 낭비를 줄인다.",
+        wrong: "① 지연 슬롯은 명령을 끼워 넣는 기법이다. 순서를 바꾸는 것과 다르다.\n② 데이터 포워딩은 데이터 해저드 해결법이다.\n③ Stall은 파이프라인을 지연시키는 방식이다.",
+        part: "제어 해저드, 해결 방법 (지연 분기)"
+      },
+      {
+        q: "반복문의 분기 조건이 대부분 '참'으로 결정되어 온 과거 기록을 이용해, 다음 분기 방향을 미리 추정하여 명령을 인출하는 기법은?",
+        o: ["지연 슬롯", "지연 분기", "분기 예측 알고리즘", "레지스터 재명명"], a: 2,
+        why: "과거의 분기 기록으로 다음 분기 방향을 미리 추정하는 것이 분기 예측 알고리즘이다.",
+        wrong: "① 지연 슬롯은 분기 뒤 자리를 채우는 방식이다.\n② 지연 분기는 명령 순서를 바꾸는 방식이다.\n④ 레지스터 재명명은 WAW, WAR 해저드를 해결하는 방법이다.",
+        part: "제어 해저드, 해결 방법 (분기 예측)"
+      },
+      {
+        q: "명령어 인출과 데이터 접근이 하나의 메모리 모듈을 동시에 필요로 하여 발생하는 해저드와 그 해결 방법을 옳게 짝지은 것은?",
+        o: [
+          "구조적 해저드 – 하버드 구조(또는 분리 캐시) 사용",
+          "데이터 해저드 – 데이터 포워딩",
+          "제어 해저드 – 분기 예측",
+          "구조적 해저드 – 레지스터 재명명"
+        ],
+        a: 0,
+        why: "하나의 메모리를 동시에 쓰려는 충돌은 구조적 해저드이며, 명령어와 데이터 메모리를 분리하는 하버드 구조나 분리 캐시로 해결한다.",
+        wrong: "② 포워딩은 데이터 해저드 해결법이다.\n③ 분기 예측은 제어 해저드 해결법이다.\n④ 레지스터 재명명은 구조적 해저드가 아니라 WAW, WAR 해저드에 쓰인다.",
+        part: "구조적 해저드"
+      },
+      {
+        q: "병렬 처리 컴퓨터에 관심이 옮겨 가게 된 배경으로 가장 적절한 것은?",
+        o: [
+          "클록 속도를 무한히 높일 수 있어 단일 프로세서로 충분해졌기 때문이다.",
+          "메모리 용량이 무한히 커져 명령어 수가 줄었기 때문이다.",
+          "단일 프로세서의 속도 향상에는 한계가 있어, 여러 처리 장치로 성능을 높이려 했기 때문이다.",
+          "병렬 처리는 하드웨어 비용이 들지 않기 때문이다."
+        ],
+        a: 2,
+        why: "속도를 무한히 증가시킬 수 없으므로 여러 처리 장치를 함께 쓰는 병렬 처리로 관심이 옮겨 갔다.",
+        wrong: "① 클록 속도는 무한히 높일 수 없다.\n② 메모리 용량 증가와 명령어 수 감소는 배경과 관계없다.\n④ 병렬 처리에도 하드웨어 비용이 든다.",
+        part: "병렬 처리 등장 배경"
+      },
+      {
+        q: "칩 단위 병렬 처리 방법에 해당하지 않는 것은?",
+        o: ["멀티 코어 사용", "장치 추가", "파이프라인 단계 추가", "클록 속도를 낮춘다."], a: 3,
+        why: "칩 단위 병렬 처리 방법은 클록 속도를 높이는 것이다. 클록 속도를 낮추는 것은 병렬 처리와 무관하며 성능을 떨어뜨린다.",
+        wrong: "① 멀티 코어, ② 장치 추가, ③ 파이프라인 단계 추가는 모두 파일에 나온 칩 단위 병렬 처리 방법이다.",
+        part: "칩 단위 병렬 처리"
+      },
+      {
+        q: "듀얼 코어 CPU에 하이퍼 스레딩 기술을 적용하면, 운영체제에는 몇 개의 프로세서(논리 코어)로 인식되는가?",
+        o: ["2개", "3개", "4개", "8개"], a: 2,
+        why: "파일에서 듀얼 코어에 하이퍼 스레딩을 적용하면 쿼드(4개)로 보인다고 설명한다. 물리적으로는 2코어지만 논리적으로 4개처럼 보인다.",
+        wrong: "① 하이퍼 스레딩을 적용하지 않은 물리 코어 수다.\n② 3개는 파일에 근거가 없는 값이다.\n④ 8개는 쿼드 코어에 하이퍼 스레딩을 적용했을 때(옥타)의 값이다.",
+        part: "하이퍼 스레딩"
+      },
+      {
+        q: "하나의 명령을 여러 데이터 묶음(배열)에 동시에 적용하여 대량의 데이터를 처리하는 플린 분류 구조는?",
+        o: ["SISD", "MISD", "SIMD", "MIMD"], a: 2,
+        why: "하나의 명령으로 대량의 데이터를 처리하는 구조는 SIMD다.",
+        wrong: "① SISD는 순차적 폰 노이만 구조다.\n② MISD는 여러 명령이 하나의 데이터에 적용되는 구조로, 실존이 불분명하다.\n④ MIMD는 여러 명령과 여러 데이터를 독립적으로 처리하는 병렬 컴퓨터다.",
+        part: "플린 컴퓨터 분류 (SIMD)"
+      },
+      {
+        q: "여러 프로세서가 각각 서로 다른 명령을 서로 다른 데이터에 대해 독립적으로 수행하는 플린 분류 구조는?",
+        o: ["SISD", "SIMD", "MISD", "MIMD"], a: 3,
+        why: "여러 명령이 여러 데이터에 독립적으로 적용되는 구조는 MIMD다. 병렬 처리 컴퓨터가 여기에 해당한다.",
+        wrong: "① SISD는 한 명령, 한 데이터의 순차 구조다.\n② SIMD는 하나의 명령을 여러 데이터에 적용한다.\n③ MISD는 여러 명령이 하나의 데이터에 적용되는 구조다.",
+        part: "플린 컴퓨터 분류 (MIMD)"
+      },
+      {
+        q: "플린 분류 중 MISD에 대한 설명으로 가장 적절한 것은?",
+        o: [
+          "여러 데이터에 동일한 명령을 적용하는 구조이다.",
+          "실제 상용 컴퓨터로 존재함이 명확하게 확인되었다.",
+          "실제로 존재하는지 명확하지 않은 분류이다.",
+          "순차적 폰 노이만 구조를 가리킨다."
+        ],
+        a: 2,
+        why: "파일에서 MISD는 실제로 존재하는지 명확하지 않은 분류라고 설명한다.",
+        wrong: "① 여러 데이터에 동일한 명령을 적용하는 것은 SIMD다.\n② 실존이 명확하지 않다는 것과 반대다.\n④ 순차적 폰 노이만 구조는 SISD다.",
+        part: "플린 컴퓨터 분류 (MISD)"
+      },
+      {
+        q: "UMA 다중 프로세서에서 모든 통신을 단일 버스로 처리할 때 발생하는 가장 큰 문제는?",
+        o: [
+          "주기억장치 용량이 줄어든다.",
+          "프로세서들이 버스를 두고 경합하여 대기 시간이 늘어난다.",
+          "캐시가 필요 없어져 가격이 올라간다.",
+          "명령어 해독 단계가 사라진다."
+        ],
+        a: 1,
+        why: "모든 통신을 하나의 버스가 처리하므로 버스 경합이 생기고, 그 결과 대기 시간이 길어진다.",
+        wrong: "① 메모리 용량과는 무관하다.\n③ UMA에서는 캐시가 해결책으로 쓰이므로 필요 없어진다는 말은 틀렸다.\n④ 명령어 해독은 버스 구조와 무관하게 남아 있다.",
+        part: "UMA 다중 프로세서 (문제점)"
+      },
+      {
+        q: "UMA에서 버스 대기 문제를 줄이기 위해, 컴파일러가 프로그램 텍스트와 일반 데이터를 각 프로세서의 개인 메모리에 배치하고 공유 변수만 공유 메모리에 두는 방식의 효과는?",
+        o: [
+          "공유 메모리 용량이 늘어 버스 대역폭이 커진다.",
+          "버스를 통한 공유 메모리 접근이 줄어 대기 시간이 완화된다.",
+          "캐시 일관성 유지가 완전히 불필요해진다.",
+          "프로세서 개수가 자동으로 늘어난다."
+        ],
+        a: 1,
+        why: "개인 메모리에 두어 공유 버스를 거치는 접근을 줄이면 버스 부하가 감소하고 대기 시간이 완화된다.",
+        wrong: "① 공유 메모리 용량 증가와 버스 대역폭은 관계가 없다.\n③ 공유 변수에 대한 캐시 일관성은 여전히 필요하다.\n④ 프로세서 개수는 자동으로 늘지 않는다.",
+        part: "UMA 다중 프로세서 (해결책)"
+      },
+      {
+        q: "공유 메모리를 쓰는 다중 프로세서와 다중 컴퓨터를 비교한 설명으로 가장 적절한 것은?",
+        o: [
+          "다중 컴퓨터는 모든 프로세서가 하나의 공유 메모리를 직접 사용한다.",
+          "다중 컴퓨터는 각 노드가 독립된 메모리를 가지고 메시지를 주고받으며 통신한다.",
+          "다중 프로세서는 노드 간 메시지 전달만으로 통신한다.",
+          "두 구조는 메모리 구성이 같아 차이가 없다."
+        ],
+        a: 1,
+        why: "다중 컴퓨터는 각 노드가 독립된 메모리를 갖고 메시지 전달로 통신하는 구조다. 이 설명은 파일에 내용이 없어 일반 지식에 근거한다. 파일의 '다중 컴퓨터' 항목은 제목만 있으므로 강의 자료와 함께 확인해 보기를 권한다.",
+        wrong: "① 공유 메모리를 직접 쓰는 것은 다중 프로세서(UMA 등)의 특징이다.\n③ 다중 프로세서는 공유 메모리로 통신하므로 설명이 뒤바뀌었다.\n④ 두 구조는 메모리 구성 방식이 다르다.",
+        part: "다중 컴퓨터 (파일에는 제목만 있음, 일반 지식 기반 출제)"
+      },
+      {
+        q: "동시에 발생한 '정전' 인터럽트와 '입출력' 인터럽트 중 먼저 처리되는 것과 그 이유를 옳게 설명한 것은?",
+        o: [
+          "입출력 인터럽트가 먼저인데, 우선순위가 6위이기 때문이다.",
+          "정전 인터럽트가 먼저인데, 우선순위가 4위로 입출력(6위)보다 높기 때문이다.",
+          "두 인터럽트의 우선순위가 같아 동시에 처리된다.",
+          "우선순위는 인터럽트 종류와 무관하게 발생 순서로 정해진다."
+        ],
+        a: 1,
+        why: "우선순위 번호가 작을수록 먼저 처리된다. 정전은 4위, 입출력은 6위이므로 정전 인터럽트가 먼저 처리된다.",
+        wrong: "① 입출력은 6위이므로 정전보다 뒤에 처리된다.\n③ 인터럽트에는 우선순위가 정해져 있어 같지 않다.\n④ 우선순위는 발생 순서가 아니라 정해진 순위로 결정된다.",
+        part: "인터럽트 우선순위"
+      },
+      {
+        q: "다음 인터럽트 중 우선순위가 가장 낮은 것은?",
+        o: ["검사", "오류", "SVC", "입출력"], a: 2,
+        why: "파일의 인터럽트 우선순위에서 SVC는 9위로 가장 낮다.",
+        wrong: "① 검사는 8위다.\n② 오류는 7위다.\n④ 입출력은 6위다. 모두 SVC보다 높다.",
+        part: "인터럽트 우선순위"
+      },
+      {
+        q: "인터럽트 루틴을 마치고 원래 프로그램으로 돌아가기 위해 최소한으로 보존해야 하는 정보(컨텍스트)는?",
+        o: ["PC와 PSWR", "MAR와 MBR", "AC와 FR", "IR와 MBR"], a: 0,
+        why: "파일에서 컨텍스트는 인터럽트 루틴을 마치고 복귀할 때 필요한 최소 정보로, PC와 PSWR이다.",
+        wrong: "② MAR과 MBR은 메모리 접근용 레지스터다.\n③ AC와 FR은 연산과 상태 표시용이다.\n④ IR과 MBR은 명령 해독과 데이터 저장용이다. 모두 복귀에 필요한 컨텍스트가 아니다.",
+        part: "프로그램 상태 보존 (컨텍스트)"
+      },
+      {
+        q: "RETI 명령어에 대한 설명으로 옳은 것은?",
+        o: [
+          "인터럽트를 새로 발생시켜 인터럽트 루틴을 시작한다.",
+          "인터럽트 루틴의 첫 번째 명령어로, PC 값을 저장한다.",
+          "인터럽트 루틴의 마지막 명령어로, 보존된 정보를 복원해 원래 프로그램을 이어서 실행하게 한다.",
+          "인터럽트 사이클과 같은 역할을 하여 프로그램 상태를 새로 저장한다."
+        ],
+        a: 2,
+        why: "RETI는 인터럽트 루틴의 마지막 명령어로, 원래 프로그램을 이어서 실행하게 한다. 인터럽트 사이클과 반대 역할이다.",
+        wrong: "① 인터럽트를 새로 발생시키는 명령이 아니다.\n② 첫 번째 명령이 아니라 마지막 명령이다.\n④ 인터럽트 사이클과 반대 역할이므로 저장이 아니라 복원하는 역할이다.",
+        part: "프로그램 상태 보존 (RETI)"
+      },
+      {
+        q: "인터럽트 처리 중 다른 인터럽트가 중첩되어 발생할 때, 상태 정보를 주기억장치의 스택에 저장하는 방식이 적합한 이유는?",
+        o: [
+          "스택은 FIFO 구조라 저장 순서가 보장되기 때문이다.",
+          "스택은 LIFO 구조라 나중에 저장한 정보부터 꺼내 순서대로 복원할 수 있기 때문이다.",
+          "스택은 CPU 내부에 있어 저장 시간이 0이기 때문이다.",
+          "스택은 인터럽트 벡터와 같은 영역이기 때문이다."
+        ],
+        a: 1,
+        why: "스택은 LIFO(후입선출) 구조이므로, 중첩된 인터럽트에서 나중에 저장한 정보부터 꺼내 복원하기에 적합하다.",
+        wrong: "① 스택은 FIFO가 아니라 LIFO 구조다.\n③ 스택은 주기억장치에 있으므로 저장 시간이 0이 아니다.\n④ 스택과 인터럽트 벡터는 서로 다른 저장 영역이다.",
+        part: "프로그램 상태 보존 방법 (스택)"
+      },
+      {
+        q: "프로그램 상태 보존 방법 중 저장 시간이 필요 없어 가장 빠른 방법은?",
+        o: [
+          "인터럽트 서비스 루틴의 저장 영역에 저장",
+          "주기억장치의 스택에 저장",
+          "인터럽트 벡터에 저장",
+          "별도의 레지스터 세트에 저장"
+        ],
+        a: 3,
+        why: "별도의 레지스터 세트에 저장하면 저장 시간이 필요 없어 가장 빠르다.",
+        wrong: "① 저장 영역에 PC와 PSWR을 보관하는 방식으로 메모리 접근이 필요하다.\n② 스택도 주기억장치에 저장하므로 시간이 걸린다.\n③ 인터럽트 벡터도 주기억장치 영역에 보관하므로 시간이 걸린다.",
+        part: "프로그램 상태 보존 방법 (별도 레지스터 세트)"
+      },
+      {
+        q: "컴퓨터 시스템에서 인터럽트를 처리하는 방법으로 해당하지 않는 것은?",
+        o: ["소프트웨어 이용", "하드웨어 이용", "다중 인터럽트 요청선", "RETI 명령"], a: 3,
+        why: "RETI는 인터럽트를 처리하는 방법이 아니라 인터럽트 루틴을 마치고 복귀하는 명령어다.",
+        wrong: "① 소프트웨어 이용(폴링), ② 하드웨어 이용(데이지 체인), ③ 다중 인터럽트 요청선은 모두 파일에 나온 인터럽트 처리 방법이다.",
+        part: "인터럽트 요청선 연결 방법"
+      },
+      {
+        q: "소프트웨어 이용(폴링) 방식의 특징으로 옳은 것은?",
+        o: [
+          "우선순위가 하드웨어로 결정되어 융통성이 작다.",
+          "하드웨어가 추가되어 비경제적이다.",
+          "프로그램으로 우선순위를 결정하므로 융통성이 크고, 하드웨어가 없어 경제적이다.",
+          "우선순위가 낮은 장치가 서비스를 받지 못할 가능성이 크다."
+        ],
+        a: 2,
+        why: "폴링은 프로그램으로 우선순위를 정하므로 융통성이 크고, 하드웨어가 필요 없어 경제적이다. 다만 우선순위가 높은 순서로 차례대로 확인하므로 반응 속도는 느릴 수 있다.",
+        wrong: "① 우선순위를 하드웨어로 정하는 것은 데이지 체인이다.\n② 하드웨어 추가가 필요 없어 경제적이다.\n④ 낮은 우선순위가 서비스를 못 받을 수 있는 것은 데이지 체인의 특징이다.",
+        part: "인터럽트 요청선 연결 방법 (소프트웨어 이용, 폴링)"
+      },
+      {
+        q: "하드웨어 이용(데이지 체인) 방식에 대한 설명으로 옳은 것은?",
+        o: [
+          "우선순위를 프로그램으로 바꿀 수 있어 융통성이 크다.",
+          "하드웨어 추가가 없어 경제적이다.",
+          "우선순위가 낮은 장치가 서비스를 받지 못할 가능성이 있다.",
+          "우선순위가 높은 장치부터 차례로 검사하여 반응 속도가 빠르다."
+        ],
+        a: 2,
+        why: "데이지 체인은 우선순위를 하드웨어로 정하므로 낮은 우선순위의 장치는 서비스를 받지 못할 가능성이 있다.",
+        wrong: "① 프로그램으로 우선순위를 바꾸는 것은 폴링의 특징이며, 데이지 체인은 융통성이 작다.\n② 하드웨어가 추가되므로 비경제적이다.\n④ 우선순위가 높은 장치부터 차례로 확인하는 방식은 폴링의 특징이며, 반응 속도가 느리다.",
+        part: "인터럽트 요청선 연결 방법 (하드웨어 이용, 데이지 체인)"
+      }
+    ];
+
+    function getSectionTitle(id) {
+      if (id <= 10) return '01. 논리회로 · 컴퓨터 구조';
+      if (id <= 14) return '02. 비트 연산 · 시프트';
+      if (id <= 23) return '03. 기억장치 · 캐시 메모리';
+      if (id <= 35) return '04. 명령어 사이클 · 파이프라이닝';
+      if (id <= 44) return '05. 병렬 처리 · 다중 프로세서';
+      return '06. 인터럽트 · 입출력 제어';
+    }
+
+    const QUESTIONS = RAW_QUESTIONS.map((item, idx) => ({
+      id: idx + 1,
+      chapter: getSectionTitle(idx + 1),
+      chapterTitle: getSectionTitle(idx + 1),
+      part: item.part,
+      question: item.q,
+      options: item.o,
+      answer: item.a + 1, // 1-based index
+      why: item.why,
+      wrong: item.wrong
+    }));
+
+    // =========================================================================
+    // 2. 상태 관리 및 LocalStorage 연동
+    // =========================================================================
+    const STORAGE_KEY = 'comparch_quiz_macos_v1';
+    const THEME_KEY = 'comparch_quiz_macos_theme';
+
+    let state = {
+      currentId: 1,
+      filter: 'all',        // 'all' | 'wrong' | 'unanswered'
+      chapter: 'all',
+      answers: {},          // { [id]: { submitted: bool, isCorrect: bool, value: number } }
+      drafts: {}            // 제출 전 임시 선택 값
+    };
+
+    const CIRCLED_NUMS = ['①', '②', '③', '④'];
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state.currentId = parsed.currentId || 1;
+            state.answers = parsed.answers || {};
+          }
+        }
+      } catch (e) {
+        console.warn('상태 불러오기 실패:', e);
+      }
+
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+      } catch (e) {
+        applyTheme(false);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentId: state.currentId,
+          answers: state.answers
+        }));
+      } catch (e) {
+        console.warn('상태 저장 실패:', e);
+      }
+    }
+
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      if (isDark) {
+        html.classList.add('dark');
+        html.classList.remove('light');
+        document.getElementById('theme-icon').textContent = '☀️';
+        document.getElementById('theme-label').textContent = '라이트';
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        document.getElementById('theme-icon').textContent = '🌙';
+        document.getElementById('theme-label').textContent = '다크';
+      }
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(!isDark);
+    }
+
+    // =========================================================================
+    // 3. 필터링 & 네비게이션 유틸리티
+    // =========================================================================
+    function getFilteredQuestions() {
+      return QUESTIONS.filter(q => {
+        if (state.chapter !== 'all' && q.chapter !== state.chapter) return false;
+        const rec = state.answers[q.id];
+        if (state.filter === 'wrong') return rec && rec.submitted && !rec.isCorrect;
+        if (state.filter === 'unanswered') return !rec || !rec.submitted;
+        return true;
+      });
+    }
+
+    function setFilter(filterType) {
+      state.filter = filterType;
+      renderAll();
+    }
+
+    function setChapterFilter(chapter) {
+      state.chapter = chapter;
+      const filtered = getFilteredQuestions();
+      if (filtered.length > 0 && !filtered.some(q => q.id === state.currentId)) {
+        state.currentId = filtered[0].id;
+        saveState();
+      }
+      renderAll();
+    }
+
+    function selectQuestion(id) {
+      state.currentId = id;
+      saveState();
+      renderAll();
+      toggleMobileSidebar(false);
+      document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateQuestion(delta) {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      const idx = list.findIndex(q => q.id === state.currentId);
+      if (idx === -1) {
+        selectQuestion(list[0].id);
+        return;
+      }
+      const nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < list.length) {
+        selectQuestion(list[nextIdx].id);
+      }
+    }
+
+    function goToNextWrong() {
+      const wrongIds = QUESTIONS.filter(q => {
+        const r = state.answers[q.id];
+        return r && r.submitted && !r.isCorrect;
+      }).map(q => q.id);
+
+      if (wrongIds.length === 0) {
+        showToast('현재 기록된 오답이 없습니다!');
+        return;
+      }
+      const nextWrong = wrongIds.find(id => id > state.currentId) || wrongIds[0];
+      const targetQ = QUESTIONS.find(q => q.id === nextWrong);
+      if (state.chapter !== 'all' && targetQ.chapter !== state.chapter) {
+        state.chapter = 'all';
+        document.getElementById('chapter-select').value = 'all';
+      }
+      if (state.filter === 'unanswered') {
+        state.filter = 'all';
+      }
+      selectQuestion(nextWrong);
+    }
+
+    function toggleMobileSidebar(force) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      const shouldOpen = typeof force === 'boolean' ? force : !isOpen;
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 4. 초기화 모달
+    // =========================================================================
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      state.answers = {};
+      state.drafts = {};
+      state.currentId = 1;
+      state.filter = 'all';
+      state.chapter = 'all';
+      document.getElementById('chapter-select').value = 'all';
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('모든 풀이 기록이 초기화되었습니다.');
+    }
+
+    // =========================================================================
+    // 5. 선택 및 채점 로직
+    // =========================================================================
+    function updateSingleDraft(qId, optNum) {
+      if (state.answers[qId]?.submitted) return;
+      state.drafts[qId] = optNum;
+      renderQuestionCard();
+    }
+
+    function submitAnswer(qId) {
+      const q = QUESTIONS.find(item => item.id === qId);
+      if (!q) return;
+
+      const draft = state.drafts[q.id];
+      if (!draft) {
+        showToast('보기를 하나 선택해 주세요.');
+        return;
+      }
+
+      const isCorrect = Number(draft) === q.answer;
+      state.answers[qId] = {
+        submitted: true,
+        isCorrect,
+        value: Number(draft)
+      };
+      saveState();
+      renderAll();
+    }
+
+    function retryQuestion(qId) {
+      delete state.answers[qId];
+      delete state.drafts[qId];
+      saveState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. UI 렌더링
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderStatsAndFilters() {
+      const total = QUESTIONS.length;
+      let correct = 0;
+      let wrong = 0;
+
+      QUESTIONS.forEach(q => {
+        const rec = state.answers[q.id];
+        if (rec && rec.submitted) {
+          if (rec.isCorrect) correct++;
+          else wrong++;
+        }
+      });
+
+      const solved = correct + wrong;
+      const remaining = total - solved;
+      const accuracy = solved > 0 ? Math.round((correct / solved) * 100) : 0;
+
+      document.getElementById('header-progress-text').textContent = `${solved} / ${total}`;
+      document.getElementById('header-progress-bar').style.width = `${(solved / total) * 100}%`;
+      document.getElementById('header-accuracy-badge').textContent = `정답률 ${accuracy}%`;
+
+      document.getElementById('stat-correct').textContent = correct;
+      document.getElementById('stat-wrong').textContent = wrong;
+      document.getElementById('stat-remaining').textContent = remaining;
+
+      const wrongTabBadge = document.getElementById('wrong-tab-count');
+      if (wrong > 0) {
+        wrongTabBadge.textContent = wrong;
+        wrongTabBadge.classList.remove('hidden');
+      } else {
+        wrongTabBadge.classList.add('hidden');
+      }
+
+      ['all', 'wrong', 'unanswered'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (state.filter === f) {
+          btn.className = 'py-1.5 rounded-md transition-all text-center flex items-center justify-center gap-1 bg-white dark:bg-[#3a3a3c] text-slate-900 dark:text-white shadow-sm font-semibold';
+        } else {
+          btn.className = 'py-1.5 rounded-md transition-all text-center flex items-center justify-center gap-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        }
+      });
+
+      document.getElementById('btn-next-wrong').disabled = wrong === 0;
+    }
+
+    function renderNavigator() {
+      const container = document.getElementById('question-navigator');
+      const list = getFilteredQuestions();
+
+      if (list.length === 0) {
+        let emptyMsg = '표시할 문제가 없습니다.';
+        if (state.filter === 'wrong') emptyMsg = '현재 조건에 오답이 없습니다 🎉';
+        if (state.filter === 'unanswered') emptyMsg = '모든 문제를 다 풀었습니다 👏';
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 dark:text-slate-500">
+            <div class="text-3xl mb-2">${state.filter === 'wrong' ? '✨' : '✅'}</div>
+            <p class="text-xs font-medium">${emptyMsg}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const groups = {};
+      list.forEach(q => {
+        if (!groups[q.chapterTitle]) groups[q.chapterTitle] = [];
+        groups[q.chapterTitle].push(q);
+      });
+
+      let html = '';
+      Object.entries(groups).forEach(([chTitle, qs]) => {
+        html += `
+          <div class="mb-4">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2 px-1 flex items-center justify-between">
+              <span class="truncate">${chTitle}</span>
+              <span class="text-[10px] opacity-75">${qs.length}</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+        `;
+
+        qs.forEach(q => {
+          const rec = state.answers[q.id];
+          const isCurrent = q.id === state.currentId;
+          let btnCls = '';
+          let badgeHtml = '';
+
+          if (rec && rec.submitted) {
+            if (rec.isCorrect) {
+              btnCls = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25';
+              badgeHtml = `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center font-bold shadow-xs">✓</span>`;
+            } else {
+              btnCls = 'bg-rose-500 text-white border-rose-600 shadow-sm hover:bg-rose-600 font-bold';
+              badgeHtml = `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-red-700 text-white text-[9px] flex items-center justify-center font-bold ring-1 ring-white dark:ring-[#242426]">✕</span>`;
+            }
+          } else {
+            btnCls = 'bg-white/80 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10';
+          }
+
+          const focusRing = isCurrent ? 'ring-2 ring-blue-500 ring-offset-1 ring-offset-slate-50 dark:ring-offset-[#242426] z-10 scale-[1.04]' : '';
+
+          html += `
+            <button onclick="selectQuestion(${q.id})" class="relative h-9 rounded-lg border text-xs font-medium transition-all flex items-center justify-center ${btnCls} ${focusRing}" title="${q.part}">
+              ${q.id}
+              ${badgeHtml}
+            </button>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderQuestionCard() {
+      const container = document.getElementById('question-container');
+      const q = QUESTIONS.find(item => item.id === state.currentId) || QUESTIONS[0];
+      const rec = state.answers[q.id];
+      const isSubmitted = Boolean(rec && rec.submitted);
+      const userVal = isSubmitted ? rec.value : state.drafts[q.id];
+
+      const filteredList = getFilteredQuestions();
+      const curIdx = filteredList.findIndex(item => item.id === q.id);
+      document.getElementById('btn-prev').disabled = curIdx <= 0;
+      document.getElementById('btn-next').disabled = curIdx === -1 || curIdx >= filteredList.length - 1;
+
+      // 4지선다 선택지 버튼 생성
+      let inputHtml = `<div class="space-y-2.5">`;
+      q.options.forEach((opt, idx) => {
+        const optNum = idx + 1;
+        const isSelected = Number(userVal) === optNum;
+        const isRightOption = q.answer === optNum;
+
+        let cardCls = 'bg-white dark:bg-[#242426] border-slate-200/90 dark:border-white/10 hover:border-blue-400 dark:hover:border-blue-500/70 hover:bg-blue-50/40 dark:hover:bg-blue-500/10';
+        let circleCls = 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300';
+
+        if (!isSubmitted && isSelected) {
+          cardCls = 'bg-blue-50 dark:bg-blue-500/15 border-blue-500 ring-1 ring-blue-500/40';
+          circleCls = 'bg-blue-500 text-white';
+        } else if (isSubmitted) {
+          if (isRightOption) {
+            cardCls = 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 ring-1 ring-emerald-500/30';
+            circleCls = 'bg-emerald-500 text-white';
+          } else if (isSelected && !isRightOption) {
+            cardCls = 'bg-rose-50 dark:bg-rose-500/15 border-rose-500 ring-1 ring-rose-500/30';
+            circleCls = 'bg-rose-500 text-white';
+          } else {
+            cardCls = 'bg-white/60 dark:bg-[#242426]/60 border-slate-200/60 dark:border-white/5 opacity-65';
+          }
+        }
+
+        inputHtml += `
+          <button type="button" onclick="updateSingleDraft(${q.id}, ${optNum})" ${isSubmitted ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-xl border transition-all flex items-start gap-3 ${cardCls} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}">
+            <span class="w-6 h-6 shrink-0 rounded-full text-xs font-bold flex items-center justify-center mt-0.5 transition-colors ${circleCls}">
+              ${optNum}
+            </span>
+            <span class="text-sm sm:text-[15px] text-slate-800 dark:text-slate-100 leading-snug flex-1">${escapeHtml(opt)}</span>
+            ${isSubmitted && isRightOption ? '<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">정답 ✓</span>' : ''}
+            ${isSubmitted && isSelected && !isRightOption ? '<span class="text-xs font-bold text-rose-600 dark:text-rose-400 shrink-0 mt-0.5">선택 ✕</span>' : ''}
+          </button>
+        `;
+      });
+      inputHtml += `</div>`;
+
+      // 제출 후 정답, 정답 이유, 오답 이유 상세 해설 카드
+      let feedbackHtml = '';
+      if (isSubmitted) {
+        const correctAnswerText = `${CIRCLED_NUMS[q.answer - 1]} ${q.options[q.answer - 1]}`;
+        feedbackHtml = `
+          <div class="animate-fade-in rounded-2xl p-5 border ${
+            rec.isCorrect
+              ? 'bg-emerald-50/90 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30'
+              : 'bg-rose-50/90 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+                  rec.isCorrect
+                    ? 'bg-emerald-500 text-white'
+                    : 'bg-rose-500 text-white'
+                }">
+                  ${rec.isCorrect ? '✓ 정답입니다' : '✕ 오답입니다'}
+                </span>
+                ${!rec.isCorrect ? '<span class="text-xs font-medium text-rose-600 dark:text-rose-400">좌측 문제 목록에 오답으로 표시되었습니다</span>' : ''}
+              </div>
+              <button onclick="retryQuestion(${q.id})" class="px-3 py-1 rounded-lg bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 border border-slate-200/80 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+                다시 풀기
+              </button>
+            </div>
+
+            <div class="mb-3.5 p-3 rounded-xl bg-white/80 dark:bg-black/25 border border-slate-200/60 dark:border-white/10">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">정답</div>
+              <div class="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white">${escapeHtml(correctAnswerText)}</div>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">정답 이유</div>
+                <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(q.why)}</p>
+              </div>
+              <div class="pt-2.5 border-t border-slate-200/70 dark:border-white/10">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-1">오답 풀이</div>
+                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(q.wrong)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="rounded-2xl bg-white dark:bg-[#222224] shadow-card dark:shadow-card-dark border border-slate-200/80 dark:border-white/10 p-5 sm:p-7 space-y-5">
+          <!-- 상단 메타 배지 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-white/10">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200">
+                Q${q.id}
+              </span>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(q.part)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">
+              4지선다 객관식
+            </span>
+          </div>
+
+          <!-- 문제 본문 -->
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed whitespace-pre-line">
+            ${escapeHtml(q.question)}
+          </h2>
+
+          ${inputHtml}
+
+          <!-- 정답 확인 버튼 (미제출 시) -->
+          ${!isSubmitted ? `
+            <div class="pt-2 flex justify-end">
+              <button onclick="submitAnswer(${q.id})" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                <span>정답 확인</span>
+                <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-white/20 rounded font-mono">Enter</kbd>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+
+        ${feedbackHtml}
+      `;
+    }
+
+    function renderAll() {
+      renderStatsAndFilters();
+      renderNavigator();
+      renderQuestionCard();
+    }
+
+    // 전역 키보드 단축키 (1~4번 키 선택, Enter 정답 확인, 좌우 화살표 문제 이동)
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      const isInputFocused = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (isInputFocused) return;
+
+      const q = QUESTIONS.find(item => item.id === state.currentId);
+      const isSubmitted = q && Boolean(state.answers[q.id]?.submitted);
+
+      if (['1', '2', '3', '4'].includes(e.key) && q && !isSubmitted) {
+        updateSingleDraft(q.id, Number(e.key));
+      } else if (e.key === 'Enter' && q && !isSubmitted) {
+        e.preventDefault();
+        submitAnswer(q.id);
+      } else if (e.key === 'ArrowRight') {
+        navigateQuestion(1);
+      } else if (e.key === 'ArrowLeft') {
+        navigateQuestion(-1);
+      }
+    });
+
+    window.onload = () => {
+      loadState();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
