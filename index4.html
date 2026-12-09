@@ -1,0 +1,3335 @@
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>과목명을 입력하세요 · 객관식 연습</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"SF Pro Display"',
+              '"SF Pro Text"',
+              '"Apple SD Gothic Neo"',
+              '"Malgun Gothic"',
+              'Inter',
+              'sans-serif'
+            ],
+            mono: [
+              '"SF Mono"',
+              'Menlo',
+              'Monaco',
+              'Consolas',
+              'monospace'
+            ]
+          },
+          boxShadow: {
+            'macos': '0 24px 60px -12px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08)',
+            'macos-dark': '0 24px 60px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12)',
+            'card': '0 2px 10px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05)',
+            'card-dark': '0 2px 12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background: radial-gradient(circle at 15% 15%, #dbeafe 0%, #ede9fe 38%, #f1f5f9 75%, #e2e8f0 100%);
+      transition: background 0.3s ease;
+    }
+
+    .dark body {
+      background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0f172a 45%, #090d16 100%);
+    }
+
+    .macos-sidebar {
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+
+    .macos-titlebar {
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.65);
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: slideFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 드래그 앤 드롭 시각 효과 (목록 뷰 & 간단히 보기 뷰 공용) */
+    .editor-item-card,
+    .compact-chapter-block,
+    .compact-q-pill {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .editor-item-dragging {
+      opacity: 0.52;
+      transform: scale(1.02);
+      box-shadow: 0 14px 28px -6px rgba(37, 99, 235, 0.32);
+      border-color: #3b82f6 !important;
+      z-index: 30;
+    }
+    .editor-drop-above {
+      box-shadow: inset 0 3px 0 0 #3b82f6 !important;
+    }
+    .editor-drop-below {
+      box-shadow: inset 0 -3px 0 0 #3b82f6 !important;
+    }
+    .compact-drop-left {
+      box-shadow: -3px 0 0 0 #3b82f6 !important;
+    }
+    .compact-drop-right {
+      box-shadow: 3px 0 0 0 #3b82f6 !important;
+    }
+    .compact-chapter-drop-inside {
+      border-color: #3b82f6 !important;
+      background-color: rgba(59, 130, 246, 0.08) !important;
+    }
+
+    /* 데스크톱 좌우 스플릿 리사이저 */
+    .split-resizer {
+      width: 6px;
+      cursor: col-resize;
+      position: relative;
+      z-index: 25;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+    .split-resizer::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 2px;
+      height: 36px;
+      border-radius: 9999px;
+      background-color: rgba(148, 163, 184, 0.45);
+      transition: background-color 0.15s ease, height 0.15s ease;
+    }
+    .split-resizer:hover,
+    .split-resizer.resizing {
+      background-color: rgba(59, 130, 246, 0.12);
+    }
+    .split-resizer:hover::after,
+    .split-resizer.resizing::after {
+      background-color: #3b82f6;
+      height: 56px;
+    }
+    /* 오른쪽 상단 투명 자물쇠 2단계 잠금 해제 버튼 */
+    #admin-lock-btn {
+      width: 36px;
+      height: 36px;
+      opacity: 0;
+      cursor: default;
+      transition: opacity 0.2s ease, background-color 0.15s ease, transform 0.15s ease;
+    }
+    #admin-lock-btn.revealed,
+    #admin-lock-btn.unlocked {
+      opacity: 1;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center pl-3 pr-2 sm:pl-8 sm:pr-6 lg:pl-12 lg:pr-8 py-0 sm:py-4 lg:py-6 text-slate-800 dark:text-slate-100 select-none">
+
+  <!-- macOS 메인 윈도우 컨테이너 -->
+  <div id="app-window" class="w-full max-w-[1360px] h-screen sm:h-[calc(100vh-2rem)] lg:h-[calc(100vh-3rem)] flex flex-col sm:rounded-2xl overflow-hidden bg-white/80 dark:bg-[#1c1c1e]/90 shadow-macos dark:shadow-macos-dark border border-white/60 dark:border-white/10 transition-colors duration-200">
+
+    <!-- 상단 macOS 타이틀바 -->
+    <header class="macos-titlebar h-13 min-h-[52px] px-4 sm:px-5 flex items-center justify-between bg-white/75 dark:bg-[#2c2c2e]/80 border-b border-slate-200/80 dark:border-white/10 z-20 gap-2">
+      <!-- 좌측: 트래픽 라이트 버튼 & 모바일 사이드바 토글 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="hidden sm:flex items-center gap-2 group shrink-0">
+          <span class="w-3 h-3 rounded-full bg-[#ff5f56] border border-[#e0443e] shadow-inner"></span>
+          <span class="w-3 h-3 rounded-full bg-[#ffbd2e] border border-[#dea123] shadow-inner"></span>
+          <span class="w-3 h-3 rounded-full bg-[#27c93f] border border-[#1aab29] shadow-inner"></span>
+        </div>
+        <button id="mobile-sidebar-btn" onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition shrink-0" aria-label="문제 목록 열기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="ui-app-icon" class="w-6 h-6 shrink-0 rounded-md bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+            📝
+          </div>
+          <h1 class="text-sm sm:text-[15px] font-semibold tracking-tight text-slate-800 dark:text-slate-100 truncate">
+            <span id="ui-subject-title">과목명</span>
+            <span class="text-slate-400 dark:text-slate-500 font-normal mx-1">·</span>
+            <span id="ui-sub-title" class="hidden xs:inline text-slate-600 dark:text-slate-300 font-medium">부제목</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- 중앙: 진행률 및 정답률 배지 -->
+      <div class="hidden xl:flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100/90 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-medium">
+          <span class="text-slate-500 dark:text-slate-400">진행률</span>
+          <span id="header-progress-text" class="font-semibold text-slate-800 dark:text-slate-100">0 / 0</span>
+          <div class="w-20 h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+            <div id="header-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="header-accuracy-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-xs font-semibold">
+          정답률 0%
+        </div>
+      </div>
+
+      <!-- 우측: 다크모드 토글, 사용 설명서, 문제 편집, 파일 불러오기, 초기화 버튼 -->
+      <!-- 우측: 다크모드 토글, 숨겨진 관리 메뉴 그룹, 초기화 버튼, 투명 자물쇠 히트 영역 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-100/80 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/15 border border-slate-200/70 dark:border-white/10 text-xs font-medium flex items-center gap-1.5 transition" title="라이트/다크 모드 전환">
+          <span id="theme-icon">🌙</span>
+          <span class="hidden md:inline" id="theme-label">다크</span>
+        </button>
+
+        <!-- 잠금 해제 전까지 완전히 숨겨지는 관리 메뉴 버튼 묶음 -->
+        <div id="admin-menu-group" class="hidden items-center gap-1.5 sm:gap-2">
+          <!-- 사용 설명서 버튼 -->
+          <button onclick="openGuideModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-xs font-medium transition flex items-center gap-1" title="파일 양식 및 AI 변환 가이드">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            <span class="hidden sm:inline">사용 설명서</span>
+          </button>
+
+          <!-- 문제 편집 버튼 -->
+          <button onclick="openEditorModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-xs font-medium transition flex items-center gap-1" title="과목명 수정, 간단히 보기 및 문제/단원 편집">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            <span class="hidden sm:inline">문제 편집</span>
+          </button>
+
+          <!-- 파일 불러오기 버튼 -->
+          <input type="file" id="quiz-file-input" accept=".md,.txt" class="hidden" onchange="handleFileUpload(event)" />
+          <button onclick="openImportModal()" class="px-2.5 py-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-xs font-medium transition flex items-center gap-1" title="파일(.md, .txt) 선택 또는 텍스트 직접 붙여넣기">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <span class="hidden sm:inline">파일 불러오기</span>
+          </button>
+        </div>
+
+        <!-- 초기화 버튼 -->
+        <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-medium transition flex items-center gap-1" title="모든 풀이 기록 및 커스텀 문제 초기화">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span>초기화</span>
+        </button>
+
+        <!-- 오른쪽 상단 투명 자물쇠 2단계 잠금 해제 버튼 (초기 opacity: 0, 36x36px) -->
+        <button id="admin-lock-btn" type="button" onclick="handleAdminLockClick()" aria-label="관리자 잠금 제어" class="rounded-lg flex items-center justify-center text-base select-none shrink-0">
+          🔒
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 본문 영역 (좌측 사이드바 + 스플릿 리사이저 + 우측 문제 영역) -->
+    <div id="main-workspace" class="flex-1 flex overflow-hidden relative">
+
+      <!-- 모바일 사이드바 백드롭 -->
+      <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-30 lg:hidden"></div>
+
+      <!-- 좌측 macOS 반투명 사이드바 -->
+      <aside id="sidebar" style="width: 320px;" class="macos-sidebar fixed lg:static inset-y-0 left-0 max-w-[85vw] lg:max-w-[60vw] lg:min-w-[220px] shrink-0 bg-slate-50/90 dark:bg-[#242426]/90 border-r border-slate-200/80 dark:border-white/10 flex flex-col z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+        
+        <!-- 사이드바 상단 컨트롤 -->
+        <div class="p-4 border-b border-slate-200/70 dark:border-white/10 space-y-2.5">
+          <!-- 필터 세그먼트 컨트롤 -->
+          <div class="grid grid-cols-3 p-0.5 rounded-lg bg-slate-200/70 dark:bg-black/30 text-xs font-medium">
+            <button id="filter-all" onclick="setFilter('all')" class="py-1.5 rounded-md transition-all text-center">전체</button>
+            <button id="filter-wrong" onclick="setFilter('wrong')" class="py-1.5 rounded-md transition-all text-center flex items-center justify-center gap-1">
+              <span>오답</span>
+              <span id="wrong-tab-count" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold hidden">0</span>
+            </button>
+            <button id="filter-unanswered" onclick="setFilter('unanswered')" class="py-1.5 rounded-md transition-all text-center">안 푼</button>
+          </div>
+
+          <!-- 단원별 필터 드롭다운 -->
+          <div class="relative">
+            <select id="chapter-select" onchange="setChapterFilter(this.value)" class="w-full appearance-none pl-3 pr-8 py-1.5 rounded-lg bg-white dark:bg-[#323234] border border-slate-200/90 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition cursor-pointer">
+            </select>
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+
+          <!-- 범례 -->
+          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1 pt-0.5">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-white/10 inline-block"></span>안 품</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>정답</span>
+            <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>오답</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border-2 border-blue-500 inline-block"></span>현재</span>
+          </div>
+        </div>
+
+        <!-- 전체 문제 번호 네비게이터 (스크롤 영역) -->
+        <div id="question-navigator" class="flex-1 overflow-y-auto p-4"></div>
+
+        <!-- 사이드바 하단 실시간 요약 -->
+        <div class="p-3.5 border-t border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-black/20">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+              <div class="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">맞힘</div>
+              <div id="stat-correct" class="text-base font-bold text-emerald-600 dark:text-emerald-400">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
+              <div class="text-[11px] text-rose-700 dark:text-rose-300 font-medium">틀림</div>
+              <div id="stat-wrong" class="text-base font-bold text-rose-600 dark:text-rose-400">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-200/60 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+              <div class="text-[11px] text-slate-600 dark:text-slate-400 font-medium">남음</div>
+              <div id="stat-remaining" class="text-base font-bold text-slate-700 dark:text-slate-200">0</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- [추가 기능 4] 메인 화면 좌우 경계(스플릿) 크기 조절 바 -->
+      <div id="sidebar-resizer" class="split-resizer hidden lg:block bg-slate-200/40 dark:bg-white/5" title="좌우로 드래그하여 단원 목록과 문제 영역 너비를 조절합니다"></div>
+
+      <!-- 우측 메인 문제 풀이 영역 -->
+      <main class="flex-1 min-w-0 flex flex-col overflow-hidden bg-white/60 dark:bg-[#18181a]/60">
+        
+        <!-- 문제 스크롤 영역 -->
+        <div id="main-scroll" class="flex-1 overflow-y-auto pl-5 pr-4 sm:pl-10 sm:pr-8 lg:pl-12 lg:pr-10 py-5 sm:py-7 select-text">
+          <div id="question-container" class="max-w-3xl mx-auto space-y-5 pb-6"></div>
+        </div>
+
+        <!-- 하단 네비게이션 바 -->
+        <footer class="pl-5 pr-4 sm:pl-8 sm:pr-6 py-3 bg-white/80 dark:bg-[#242426]/85 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-prev" onclick="navigateQuestion(-1)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              <span>이전 문제</span>
+            </button>
+            <button id="btn-next" onclick="navigateQuestion(1)" class="px-3.5 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-medium shadow-sm transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+              <span>다음 문제</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <button id="btn-next-wrong" onclick="goToNextWrong()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>다음 오답으로 이동</span>
+          </button>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- macOS 스타일 커스텀 초기화 확인 모달 -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white/95 dark:bg-[#2c2c2e]/95 border border-slate-200/80 dark:border-white/15 shadow-2xl p-6 text-center animate-fade-in">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-2xl">
+        ⚠️
+      </div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1.5">풀이 기록 및 데이터를 초기화할까요?</h3>
+      <p id="reset-modal-desc" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
+        지금까지 풀었던 모든 정답·오답 기록이 삭제되며, 불러오거나 편집한 문제는 기본 문제 세트로 복원됩니다.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeResetModal()" class="py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-sm font-medium transition">
+          취소
+        </button>
+        <button onclick="confirmReset()" class="py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold shadow-sm transition">
+          전체 초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 문제 불러오기 모달 (① 파일 선택 vs ② 텍스트 직접 입력) -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#1e1e20] border border-slate-200/80 dark:border-white/15 shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-slate-50/90 dark:bg-[#2a2a2d] border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📥</span>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">문제 불러오기 및 자동 변환</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">파일 업로드(.md, .txt) 또는 텍스트 직접 붙여넣기 중 선택하세요</p>
+          </div>
+        </div>
+        <button onclick="closeImportModal()" class="p-1.5 rounded-lg hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition" title="닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-5 pt-4">
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-black/30 text-xs sm:text-sm font-semibold">
+          <button id="import-tab-file" onclick="switchImportTab('file')" class="py-2 rounded-lg transition-all text-center">
+            📁 파일 선택 (.md, .txt)
+          </button>
+          <button id="import-tab-paste" onclick="switchImportTab('paste')" class="py-2 rounded-lg transition-all text-center">
+            📋 텍스트 직접 입력 (붙여넣기)
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 select-text">
+        <div id="import-panel-file" class="space-y-4">
+          <div onclick="triggerFileUpload()" class="border-2 border-dashed border-blue-400/50 dark:border-blue-500/40 hover:border-blue-500 bg-blue-50/40 dark:bg-blue-500/5 hover:bg-blue-50/80 dark:hover:bg-blue-500/10 rounded-2xl p-8 text-center cursor-pointer transition">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl">
+              📄
+            </div>
+            <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1">클릭하여 문제 파일을 선택하세요</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">지원 형식: 마크다운(.md), 텍스트(.txt) · 단일 객관식 자동 추출</p>
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-500 text-white text-xs font-semibold shadow-sm">
+              내 PC에서 파일 찾기
+            </span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+            <span>양식을 모르시나요?</span>
+            <button onclick="closeImportModal(); openGuideModal();" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">
+              사용 설명서(양식 가이드) 보기 →
+            </button>
+          </div>
+        </div>
+
+        <div id="import-panel-paste" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="paste-quiz-textarea" class="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              AI 등에서 복사한 마크다운(.md) 양식 문제 텍스트를 붙여넣으세요:
+            </label>
+            <button onclick="closeImportModal(); openGuideModal();" class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold hover:underline">
+              양식 예시 보기
+            </button>
+          </div>
+          <textarea id="paste-quiz-textarea" rows="11" placeholder="## 주제 1. 단원명&#10;&#10;### 1번 · 단일 객관식&#10;**출제 단원:** 주제 1 - 세부 주제&#10;**문제:** 여기에 문제를 붙여넣으세요.&#10;① 보기 1&#10;② 보기 2&#10;③ 보기 3&#10;④ 보기 4&#10;**정답:** ①&#10;**해설:** 정답 이유 설명&#10;**오답:** ② 오답 이유..." class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-[#262629] border border-slate-200 dark:border-white/10 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed"></textarea>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button onclick="document.getElementById('paste-quiz-textarea').value = ''" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-600 dark:text-slate-300 text-xs font-medium transition">
+              내용 지우기
+            </button>
+            <button onclick="handlePastedTextImport()" class="px-5 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              변환 및 등록
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사용 설명서 (파일 양식 및 AI 변환 가이드) 모달 -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-3xl h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-[#1e1e20] border border-slate-200/80 dark:border-white/15 shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-5 py-3.5 bg-slate-50/90 dark:bg-[#2a2a2d] border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📖</span>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">사용 설명서 · 파일 양식 및 AI 변환 가이드</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">자동 파서가 100% 인식하는 표준 문제집 양식과 AI 프롬프트 안내</p>
+          </div>
+        </div>
+        <button onclick="closeGuideModal()" class="p-1.5 rounded-lg hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition" title="닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 select-text">
+        <section class="rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 p-4 sm:p-5 space-y-2.5">
+          <h4 class="text-sm sm:text-base font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+            <span>1️⃣</span>
+            <span>통과 조건 (필수 규칙 안내)</span>
+          </h4>
+          <ul class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 space-y-1.5 list-disc pl-5 leading-relaxed">
+            <li><strong>지원 방식:</strong> <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">.md</code>, <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">.txt</code> 파일 업로드 또는 동일한 양식의 텍스트 직접 붙여넣기 가능</li>
+            <li><strong>문항 제목 표기:</strong> 각 문항 제목(<code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">### 1번 · 단일 객관식</code>)에 반드시 <strong>'단일 객관식'</strong> 표기 필수 (복수 선택, 단답형 등은 자동 제외)</li>
+            <li><strong>필수 라벨 4가지 & 원문자 보기:</strong> <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">**출제 단원:**</code>, <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">**문제:**</code>, <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">**정답:**</code>, <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">**해설:**</code> 라벨과 원문자 보기(<code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">①</code>, <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">②</code>, <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">③</code>, <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">④</code>, 필요시 <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">⑤</code> 등) 포함 필수</li>
+            <li><strong>정답 표기 규칙:</strong> <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">**정답:**</code> 뒤에는 정답 원문자 <strong>1개만 단독 표기</strong>할 것 (예: <code class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-black/30 font-mono text-xs">**정답:** ②</code>)</li>
+          </ul>
+        </section>
+
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span>2️⃣</span>
+              <span>통과되는 기본틀 (표준 마크다운 양식)</span>
+            </h4>
+            <button onclick="copyTemplateText()" class="px-3 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1 shrink-0">
+              <span>📋 기본틀 복사</span>
+            </button>
+          </div>
+          <pre id="guide-template-box" class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed border border-slate-700/80 whitespace-pre-wrap"></pre>
+        </section>
+
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span>3️⃣</span>
+              <span>AI 문제 변환 요청 프롬프트 (ChatGPT / Gemini용)</span>
+            </h4>
+            <button onclick="copyAiPromptText()" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1 shrink-0">
+              <span>✨ 프롬프트 복사</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            강의 PDF, 요약 노트, 기존 문제 파일을 AI에게 올려주면서 아래 프롬프트를 함께 전송하면 바로 붙여넣을 수 있는 양식으로 변환해 줍니다.
+          </p>
+          <pre id="guide-prompt-box" class="p-4 rounded-xl bg-slate-900 text-emerald-300 text-xs font-mono overflow-x-auto leading-relaxed border border-slate-700/80 whitespace-pre-wrap"></pre>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 문제 관리(편집) 모달 -->
+  <div id="editor-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center pl-4 pr-2 sm:pl-10 sm:pr-6 py-2 sm:py-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-4xl h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#1e1e20] border border-slate-200/80 dark:border-white/15 shadow-2xl overflow-hidden animate-fade-in">
+      <!-- 모달 헤더 -->
+      <div class="pl-5 pr-4 sm:pl-8 sm:pr-6 py-3.5 bg-slate-50/90 dark:bg-[#2a2a2d] border-b border-slate-200/80 dark:border-white/10 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🛠️</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">문제 목록 관리 및 편집</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">총 <span id="editor-total-count" class="font-bold text-blue-600 dark:text-blue-400">0</span>문항 등록됨 · 꾹 눌러서 순서/단원 이동 가능</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button onclick="openQuestionForm(-1)" class="px-3 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1">
+              <span>+ 새 문제 추가</span>
+            </button>
+            <button onclick="downloadUpdatedHtml()" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1" title="현재 문제가 반영된 새 .html 파일로 저장">
+              <span>📄 수정된 HTML 파일 다운로드</span>
+            </button>
+            <button onclick="copyBackupJson()" class="px-2.5 py-1.5 rounded-lg bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-xs font-medium transition" title="JSON 배열 클립보드 복사">
+              📋 JSON 복사
+            </button>
+            <button onclick="downloadBackupJson()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-xs font-medium transition" title=".json 파일로 다운로드">
+              💾 JSON 저장
+            </button>
+            <button onclick="closeEditorModal()" class="p-1.5 rounded-lg hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition" title="닫기">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 과목명(제목) 수정 바 & [간단히 보기] 모드 전환 버튼 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+          <label for="editor-subject-input" class="text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
+            📌 현재 과목명:
+          </label>
+          <input id="editor-subject-input" type="text" placeholder="과목명을 입력하세요" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#1e1e20] border border-slate-200 dark:border-white/15 text-xs sm:text-sm font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button onclick="updateSubjectTitle()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-semibold transition shrink-0">
+            과목명 변경
+          </button>
+          <!-- [추가 기능 1] 기존 '일괄 수정' 버튼 명칭을 '간단히 보기'로 변경 및 모드 전환 -->
+          <button type="button" onclick="toggleCompactViewMode()" id="btn-toggle-compact-view" class="px-3.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold transition shrink-0 flex items-center justify-center gap-1.5">
+            <span>🧩 간단히 보기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 모달 본문 (상세 목록 뷰 / 간단히 보기 뷰 / 개별 편집 폼 뷰) -->
+      <div id="editor-body" class="flex-1 overflow-y-auto pl-5 pr-4 sm:pl-8 sm:pr-6 py-4 sm:py-5 select-text">
+        <!-- JS로 동적 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-lg backdrop-blur-md transition-all">
+  </div>
+
+  <script id="quiz-main-script">
+    // 관리자 메뉴 잠금 해제 비밀번호 (원하는 비밀번호로 변경 가능)
+    const ADMIN_PASSWORD = "1234";
+    let adminLockStage = "hidden"; // 'hidden'(완전 투명) -> 'revealed'(🔒 표시) -> 'unlocked'(🔓 메뉴 열림)
+
+    function handleAdminLockClick() {
+      const lockBtn = document.getElementById('admin-lock-btn');
+      const menuGroup = document.getElementById('admin-menu-group');
+      if (!lockBtn || !menuGroup) return;
+
+      // 1단계 클릭: 완전 투명 상태 -> 잠긴 자물쇠(🔒)만 드러내기
+      if (adminLockStage === 'hidden') {
+        adminLockStage = 'revealed';
+        lockBtn.textContent = '🔒';
+        lockBtn.classList.add('revealed', 'bg-slate-200/80', 'dark:bg-white/15', 'border', 'border-slate-300/80', 'dark:border-white/15');
+        return;
+      }
+
+      // 2단계 클릭: 잠긴 자물쇠(🔒) 클릭 -> 비밀번호 확인 후 메뉴 표시 & 열린 자물쇠(🔓) 전환
+      if (adminLockStage === 'revealed') {
+        const inputPwd = prompt('관리자 비밀번호를 입력하세요:');
+        if (inputPwd === null) return; // 취소 시 현재 상태 유지
+
+        if (inputPwd === ADMIN_PASSWORD) {
+          adminLockStage = 'unlocked';
+          lockBtn.textContent = '🔓';
+          lockBtn.classList.remove('revealed');
+          lockBtn.classList.add('unlocked');
+          menuGroup.classList.remove('hidden');
+          menuGroup.classList.add('flex');
+          showToast('관리자 메뉴가 잠금 해제되었습니다.');
+        } else {
+          alert('비밀번호가 일치하지 않습니다.');
+        }
+        return;
+      }
+
+      // 3단계(다시 잠금): 열린 자물쇠(🔓) 클릭 -> 즉시 메뉴 숨김 + 자물쇠 완전 투명 복귀
+      if (adminLockStage === 'unlocked') {
+        adminLockStage = 'hidden';
+        lockBtn.textContent = '🔒';
+        lockBtn.classList.remove('revealed', 'unlocked', 'bg-slate-200/80', 'dark:bg-white/15', 'border', 'border-slate-300/80', 'dark:border-white/15');
+        menuGroup.classList.add('hidden');
+        menuGroup.classList.remove('flex');
+        showToast('관리자 메뉴가 다시 잠겼습니다.');
+      }
+    }
+    // =========================================================================
+    // [1. 사용자 수정 구역] 앞으로 문제를 바꿀 때는 오직 이 블록만 수정하세요!
+    // =========================================================================
+    // [USER_CONFIG_START]
+    let QUIZ_CONFIG = {
+      // 1) 과목 기본 정보
+      storageId: "my_subject_quiz_v1",       // 과목이 바뀔 때마다 영문 이름을 다르게 적어주세요 (기록 분리용)
+      icon: "📚",                             // 상단 로고 이모지 (예: 🖥️, ⚖️, 🌐, 🧬)
+      subjectTitle: "과목명을 입력하세요",       // 상단 제목 및 브라우저 탭 제목
+      subTitle: "객관식 연습",                // 상단 부제목
+      questionTypeBadge: "객관식",            // 문제 카드 우측 상단 배지 텍스트
+
+      // 2) 단원(챕터) 목록 정의
+      chapters: [
+        { id: "ch1", title: "01. 첫 번째 단원 제목" },
+        { id: "ch2", title: "02. 두 번째 단원 제목" },
+        { id: "ch3", title: "03. 세 번째 단원 제목" }
+      ],
+
+      // 3) 문제 데이터 목록
+      questions: [
+        {
+          chapter: "ch1",
+          part: "1장 세부 주제 - 개념 이해",
+          question: "여기에 첫 번째 문제의 질문을 입력하세요.",
+          options: [
+            "첫 번째 보기 내용입니다.",
+            "두 번째 보기 내용입니다.",
+            "세 번째 보기 내용입니다.",
+            "네 번째 보기 내용입니다."
+          ],
+          answer: 0,
+          why: "첫 번째 보기가 정답인 이유를 여기에 작성합니다.",
+          wrong: "② 두 번째 보기가 틀린 이유입니다.\n③ 세 번째 보기가 틀린 이유입니다.\n④ 네 번째 보기가 틀린 이유입니다."
+        },
+        {
+          chapter: "ch1",
+          part: "1장 세부 주제 - 심화",
+          question: "두 번째 문제 예시입니다.\n줄바꿈이 필요할 때는 이렇게 작성할 수 있습니다.",
+          options: [
+            "보기 A",
+            "보기 B",
+            "보기 C",
+            "보기 D"
+          ],
+          answer: 2,
+          why: "보기 C가 정답인 핵심 근거를 적습니다.",
+          wrong: "① 보기 A가 오답인 이유\n② 보기 B가 오답인 이유\n④ 보기 D가 오답인 이유"
+        },
+        {
+          chapter: "ch2",
+          part: "2장 세부 주제 - 핵심 원리",
+          question: "2단원에 속하는 문제 예시입니다.",
+          options: [
+            "선택지 1",
+            "선택지 2",
+            "선택지 3",
+            "선택지 4"
+          ],
+          answer: 1,
+          why: "선택지 2가 옳은 설명입니다.",
+          wrong: "① 선택지 1 오답 설명\n③ 선택지 3 오답 설명\n④ 선택지 4 오답 설명"
+        },
+        {
+          chapter: "ch3",
+          part: "3장 세부 주제 - 실전 적용",
+          question: "3단원에 속하는 문제 예시입니다.",
+          options: [
+            "항목 가",
+            "항목 나",
+            "항목 다",
+            "항목 라"
+          ],
+          answer: 3,
+          why: "항목 라가 정답인 이유입니다.",
+          wrong: "① 항목 가 오답 설명\n② 항목 나 오답 설명\n③ 항목 다 오답 설명"
+        }
+      ]
+    };
+    // [USER_CONFIG_END]
+
+    // =========================================================================
+    // [2. 시스템 로직 구역] 아래 코드는 수정하지 않으셔도 됩니다!
+    // =========================================================================
+
+    const INITIAL_DEFAULT_CONFIG = JSON.parse(JSON.stringify(QUIZ_CONFIG));
+
+    const STORAGE_KEY = `${QUIZ_CONFIG.storageId}_state`;
+    const SAVED_CONFIG_KEY = `${QUIZ_CONFIG.storageId}_saved_config`;
+    const THEME_KEY = 'quiz_app_macos_theme';
+    const SIDEBAR_WIDTH_KEY = 'quiz_app_sidebar_width';
+
+    let QUESTIONS = [];
+
+    let state = {
+      currentId: 1,
+      filter: 'all',        // 'all' | 'wrong' | 'unanswered'
+      chapter: 'all',
+      answers: {},          // { [id]: { submitted: bool, isCorrect: bool, value: number } }
+      drafts: {}            // 제출 전 임시 선택 값
+    };
+
+    const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+
+    const STANDARD_TEMPLATE_TEXT = `## 주제 1. 단원 제목을 입력하세요
+
+### 1번 · 단일 객관식
+**출제 단원:** 주제 1 - 세부 주제명
+**문제:** 여기에 문제 질문을 작성합니다.
+① 첫 번째 보기 내용
+② 두 번째 보기 내용
+③ 세 번째 보기 내용
+④ 네 번째 보기 내용
+**정답:** ①
+**해설:** 첫 번째 보기가 정답인 이유를 설명합니다.
+**오답:** ② 두 번째 보기가 틀린 이유
+③ 세 번째 보기가 틀린 이유
+④ 네 번째 보기가 틀린 이유
+
+---
+
+### 2번 · 단일 객관식
+**출제 단원:** 주제 1 - 심화 개념 (5지선다 예시)
+**문제:** 보기가 5개 이상인 문제도 동일하게 인식됩니다.
+① 보기 1
+② 보기 2
+③ 보기 3
+④ 보기 4
+⑤ 보기 5
+**정답:** ③
+**해설:** 보기 3이 정답인 핵심 근거입니다.
+**오답:** ① 보기 1 오답 이유
+② 보기 2 오답 이유
+④ 보기 4 오답 이유
+⑤ 보기 5 오답 이유`;
+
+    const AI_PROMPT_TEXT = `내가 주는 자료를 바탕으로 객관식 문제를 만들어 줘. 반드시 아래 양식을 100% 똑같이 지켜서 마크다운 코드 블록으로 출력해 줘.
+
+${STANDARD_TEMPLATE_TEXT}
+
+- 주의: 문제 유형에는 반드시 '단일 객관식'이라고 적고, 보기는 ①~④(필요시 ⑤) 원문자를 사용하며, 정답에는 원문자 1개만 적을 것.`;
+
+    function syncQuestionsFromConfig() {
+      QUIZ_CONFIG.questions.forEach(item => {
+        if (item.chapter && !QUIZ_CONFIG.chapters.some(ch => ch.id === item.chapter)) {
+          const numMatch = item.chapter.match(/\d+/);
+          const autoTitle = numMatch
+            ? `${numMatch[0].padStart(2, '0')}. 단원 ${numMatch[0]}`
+            : item.chapter;
+          QUIZ_CONFIG.chapters.push({ id: item.chapter, title: autoTitle });
+        }
+      });
+
+      const chapterMap = {};
+      QUIZ_CONFIG.chapters.forEach(ch => {
+        chapterMap[ch.id] = ch.title;
+      });
+
+      QUESTIONS = QUIZ_CONFIG.questions.map((item, idx) => ({
+        id: idx + 1,
+        chapterId: item.chapter || "ch1",
+        chapterTitle: chapterMap[item.chapter] || item.chapter || "기타 단원",
+        part: item.part || "",
+        question: item.question,
+        options: item.options,
+        answer: Number(item.answer) + 1,
+        why: item.why || "해설이 등록되지 않았습니다.",
+        wrong: item.wrong || ""
+      }));
+
+      if (QUESTIONS.length === 0) {
+        state.currentId = 1;
+      } else if (state.currentId > QUESTIONS.length || state.currentId < 1) {
+        state.currentId = 1;
+      }
+
+      document.title = `${QUIZ_CONFIG.subjectTitle} · ${QUIZ_CONFIG.subTitle}`;
+      document.getElementById('ui-app-icon').textContent = QUIZ_CONFIG.icon;
+      document.getElementById('ui-subject-title').textContent = QUIZ_CONFIG.subjectTitle;
+      document.getElementById('ui-sub-title').textContent = QUIZ_CONFIG.subTitle;
+
+      document.getElementById('reset-modal-desc').textContent =
+        `지금까지 풀었던 모든 ${QUESTIONS.length}문항의 정답·오답 기록이 삭제되며, 불러오거나 편집한 문제는 기본 문제 세트로 복원됩니다.`;
+
+      const selectEl = document.getElementById('chapter-select');
+      const prevSelectedChapter = state.chapter;
+      let optionsHtml = `<option value="all">전체 단원 (총 ${QUESTIONS.length}문항)</option>`;
+
+      QUIZ_CONFIG.chapters.forEach(ch => {
+        const chQuestions = QUESTIONS.filter(q => q.chapterId === ch.id);
+        if (chQuestions.length > 0) {
+          const firstId = chQuestions[0].id;
+          const lastId = chQuestions[chQuestions.length - 1].id;
+          const rangeText = firstId === lastId ? `${firstId}번` : `${firstId}~${lastId}`;
+          optionsHtml += `<option value="${escapeHtml(ch.id)}">${escapeHtml(ch.title)} (${rangeText})</option>`;
+        } else {
+          optionsHtml += `<option value="${escapeHtml(ch.id)}">${escapeHtml(ch.title)} (0문항)</option>`;
+        }
+      });
+
+      selectEl.innerHTML = optionsHtml;
+      if (prevSelectedChapter !== 'all' && !QUIZ_CONFIG.chapters.some(c => c.id === prevSelectedChapter)) {
+        state.chapter = 'all';
+      }
+      selectEl.value = state.chapter;
+    }
+
+    function loadSavedConfig() {
+      try {
+        const saved = localStorage.getItem(SAVED_CONFIG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.questions)) {
+            QUIZ_CONFIG = Object.assign({}, QUIZ_CONFIG, parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('저장된 문제 설정 불러오기 실패:', e);
+      }
+    }
+
+    function saveConfigToStorage() {
+      try {
+        localStorage.setItem(SAVED_CONFIG_KEY, JSON.stringify(QUIZ_CONFIG));
+      } catch (e) {
+        console.warn('문제 설정 저장 실패:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state.currentId = (parsed.currentId && parsed.currentId <= QUESTIONS.length) ? parsed.currentId : 1;
+            state.answers = parsed.answers || {};
+          }
+        }
+      } catch (e) {
+        console.warn('상태 불러오기 실패:', e);
+      }
+
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+      } catch (e) {
+        applyTheme(false);
+      }
+
+      // 저장된 사이드바 너비 복원
+      try {
+        const savedWidth = localStorage.getItem(SIDEBAR_WIDTH_KEY);
+        if (savedWidth) {
+          const w = Number(savedWidth);
+          if (w >= 220 && w <= 720) {
+            document.getElementById('sidebar').style.width = `${w}px`;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentId: state.currentId,
+          answers: state.answers
+        }));
+      } catch (e) {
+        console.warn('상태 저장 실패:', e);
+      }
+    }
+
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      if (isDark) {
+        html.classList.add('dark');
+        html.classList.remove('light');
+        document.getElementById('theme-icon').textContent = '☀️';
+        document.getElementById('theme-label').textContent = '라이트';
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        document.getElementById('theme-icon').textContent = '🌙';
+        document.getElementById('theme-label').textContent = '다크';
+      }
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(!isDark);
+    }
+
+    // =========================================================================
+    // [추가 기능 4] 메인 화면 좌우 경계(스플릿) 크기 조절 바 초기화
+    // =========================================================================
+    function initSidebarResizer() {
+      const resizer = document.getElementById('sidebar-resizer');
+      const sidebar = document.getElementById('sidebar');
+      const workspace = document.getElementById('main-workspace');
+      if (!resizer || !sidebar || !workspace) return;
+
+      let isResizing = false;
+
+      resizer.addEventListener('mousedown', (e) => {
+        if (window.innerWidth < 1024) return;
+        isResizing = true;
+        resizer.classList.add('resizing');
+        document.body.style.cursor = 'col-resize';
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const wsRect = workspace.getBoundingClientRect();
+        let newWidth = e.clientX - wsRect.left;
+        const minW = 220;
+        const maxW = Math.min(720, wsRect.width * 0.65);
+        if (newWidth < minW) newWidth = minW;
+        if (newWidth > maxW) newWidth = maxW;
+        sidebar.style.width = `${Math.round(newWidth)}px`;
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (!isResizing) return;
+        isResizing = false;
+        resizer.classList.remove('resizing');
+        document.body.style.cursor = '';
+        const finalWidth = parseInt(sidebar.style.width, 10);
+        if (!isNaN(finalWidth)) {
+          try {
+            localStorage.setItem(SIDEBAR_WIDTH_KEY, String(finalWidth));
+          } catch (err) {}
+        }
+      });
+    }
+
+    // =========================================================================
+    // 불러오기 모달 (파일 선택 & 텍스트 붙여넣기 통합)
+    // =========================================================================
+    function openImportModal(defaultTab = 'file') {
+      document.getElementById('import-modal').classList.remove('hidden');
+      switchImportTab(defaultTab);
+    }
+
+    function closeImportModal() {
+      document.getElementById('import-modal').classList.add('hidden');
+    }
+
+    function switchImportTab(tabName) {
+      const fileTab = document.getElementById('import-tab-file');
+      const pasteTab = document.getElementById('import-tab-paste');
+      const filePanel = document.getElementById('import-panel-file');
+      const pastePanel = document.getElementById('import-panel-paste');
+
+      const activeCls = 'py-2 rounded-lg transition-all text-center bg-white dark:bg-[#3a3a3c] text-slate-900 dark:text-white shadow-sm';
+      const inactiveCls = 'py-2 rounded-lg transition-all text-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+
+      if (tabName === 'file') {
+        fileTab.className = activeCls;
+        pasteTab.className = inactiveCls;
+        filePanel.classList.remove('hidden');
+        pastePanel.classList.add('hidden');
+      } else {
+        pasteTab.className = activeCls;
+        fileTab.className = inactiveCls;
+        pastePanel.classList.remove('hidden');
+        filePanel.classList.add('hidden');
+        setTimeout(() => document.getElementById('paste-quiz-textarea').focus(), 50);
+      }
+    }
+
+    function triggerFileUpload() {
+      const input = document.getElementById('quiz-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const fileName = file.name.toLowerCase();
+      if (!fileName.endsWith('.md') && !fileName.endsWith('.txt')) {
+        alert("지원하지 않는 파일 형식이거나 내용이 비어 있습니다. (.md, .txt 파일만 가능)");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const content = e.target.result;
+        if (!content || !content.trim()) {
+          alert("지원하지 않는 파일 형식이거나 내용이 비어 있습니다. (.md, .txt 파일만 가능)");
+          return;
+        }
+        processAndRegisterParsedText(content);
+      };
+
+      reader.onerror = function() {
+        alert("지원하지 않는 파일 형식이거나 내용이 비어 있습니다. (.md, .txt 파일만 가능)");
+      };
+
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function handlePastedTextImport() {
+      const textarea = document.getElementById('paste-quiz-textarea');
+      const content = textarea.value;
+      if (!content || !content.trim()) {
+        alert("붙여넣은 내용이 비어 있습니다. 문제 텍스트를 입력해 주세요.");
+        return;
+      }
+      const success = processAndRegisterParsedText(content);
+      if (success) {
+        textarea.value = '';
+      }
+    }
+
+    function processAndRegisterParsedText(content) {
+      const result = parseMarkdownQuiz(content);
+      if (result.validQuestions.length === 0) {
+        alert("등록할 수 있는 '단일 객관식' 문제를 찾지 못했습니다. 파일 양식을 확인해 주세요.");
+        return false;
+      }
+
+      let overwrite = true;
+      if (QUIZ_CONFIG.questions.length > 0) {
+        overwrite = confirm("기존 문제를 지우고 새 파일로 덮어쓰시겠습니까? (취소 시 기존 문제 뒤에 이어서 추가됩니다)");
+      }
+
+      if (overwrite) {
+        QUIZ_CONFIG.questions = result.validQuestions;
+        if (result.detectedChapters.length > 0) {
+          QUIZ_CONFIG.chapters = result.detectedChapters;
+        }
+        state.answers = {};
+        state.drafts = {};
+        state.currentId = 1;
+        state.filter = 'all';
+        state.chapter = 'all';
+        selectedEditorIndices.clear();
+        selectedChapterIds.clear();
+      } else {
+        QUIZ_CONFIG.questions = QUIZ_CONFIG.questions.concat(result.validQuestions);
+        result.detectedChapters.forEach(dc => {
+          if (!QUIZ_CONFIG.chapters.some(c => c.id === dc.id)) {
+            QUIZ_CONFIG.chapters.push(dc);
+          }
+        });
+      }
+
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      saveState();
+      closeImportModal();
+      renderAll();
+
+      alert(`파일 불러오기 완료! 전체 ${result.totalBlocks}문항 중 단일 객관식 ${result.validQuestions.length}문항이 등록되었습니다. (기타 유형 및 오류 ${result.excludedCount}문항 제외)`);
+      return true;
+    }
+
+    function parseMarkdownQuiz(rawText) {
+      const text = rawText.replace(/\r\n/g, '\n');
+
+      const sectionMatches = [];
+      const detectedChapters = [];
+      const sectionRegex = /^##\s*(주제\s*(\d+)[^\n]*)$/gm;
+      let secMatch;
+      while ((secMatch = sectionRegex.exec(text)) !== null) {
+        const fullTitle = secMatch[1].trim();
+        const num = secMatch[2];
+        const chId = `ch${num}`;
+        sectionMatches.push({ index: secMatch.index, num, title: fullTitle });
+        if (!detectedChapters.some(c => c.id === chId)) {
+          detectedChapters.push({ id: chId, title: fullTitle });
+        }
+      }
+
+      const headerRegex = /^###\s*\d+번.*$/gm;
+      const headers = [];
+      let hMatch;
+      while ((hMatch = headerRegex.exec(text)) !== null) {
+        headers.push({ index: hMatch.index, headerLine: hMatch[0] });
+      }
+
+      const blocks = [];
+      if (headers.length > 0) {
+        for (let i = 0; i < headers.length; i++) {
+          const start = headers[i].index;
+          const end = i + 1 < headers.length ? headers[i + 1].index : text.length;
+          let slice = text.slice(start, end);
+          slice = slice.replace(/\n##\s+[\s\S]*$/, '').replace(/\n---+\s*$/, '').trim();
+          blocks.push({ content: slice, offset: start });
+        }
+      } else {
+        const rawParts = text.split(/\n---+\n/);
+        let cursor = 0;
+        rawParts.forEach(part => {
+          const trimmed = part.trim();
+          if (trimmed && /\*\*문제\s*:\*\*/.test(trimmed)) {
+            blocks.push({ content: trimmed, offset: cursor });
+          }
+          cursor += part.length + 5;
+        });
+      }
+
+      const totalBlocks = blocks.length;
+      const validQuestions = [];
+      let excludedCount = 0;
+
+      blocks.forEach(blockObj => {
+        const block = blockObj.content;
+        const firstLine = block.split('\n')[0] || '';
+
+        if (!firstLine.includes('단일 객관식')) {
+          excludedCount++;
+          return;
+        }
+
+        const partMatch = block.match(/\*\*출제\s*단원\s*:\*\*\s*(.+)/);
+        const partStr = partMatch ? partMatch[1].trim() : '';
+
+        let chapterNum = null;
+        const partChMatch = partStr.match(/주제\s*(\d+)/);
+        if (partChMatch) {
+          chapterNum = partChMatch[1];
+        } else {
+          for (let i = sectionMatches.length - 1; i >= 0; i--) {
+            if (sectionMatches[i].index <= blockObj.offset) {
+              chapterNum = sectionMatches[i].num;
+              break;
+            }
+          }
+        }
+        const chapterCode = chapterNum ? `ch${chapterNum}` : 'ch1';
+        if (chapterNum && !detectedChapters.some(c => c.id === chapterCode)) {
+          detectedChapters.push({ id: chapterCode, title: `주제 ${chapterNum}` });
+        }
+
+        const qMatch = block.match(/\*\*문제\s*:\*\*\s*([\s\S]*?)(?=\n?\s*①)/);
+        const questionText = qMatch ? qMatch[1].trim() : '';
+
+        const optAreaMatch = block.match(/(①[\s\S]*?)(?=\n\s*\*\*(?:정답|해설|오답)\s*:\*\*|$)/);
+        const optArea = optAreaMatch ? optAreaMatch[1] : '';
+        const options = [];
+
+        if (optArea) {
+          const foundMarkers = [];
+          for (let idx = 0; idx < CIRCLED_NUMS.length; idx++) {
+            const symbol = CIRCLED_NUMS[idx];
+            const searchFrom = foundMarkers.length > 0 ? foundMarkers[foundMarkers.length - 1].pos + 1 : 0;
+            const pos = optArea.indexOf(symbol, searchFrom);
+            if (pos !== -1) {
+              foundMarkers.push({ idx, symbol, pos });
+            } else {
+              break;
+            }
+          }
+
+          for (let m = 0; m < foundMarkers.length; m++) {
+            const startPos = foundMarkers[m].pos + 1;
+            const endPos = m + 1 < foundMarkers.length ? foundMarkers[m + 1].pos : optArea.length;
+            const rawOpt = optArea.slice(startPos, endPos);
+            const cleaned = rawOpt.replace(/^[\s/]+|[\s/]+$/g, '').trim();
+            options.push(cleaned);
+          }
+        }
+
+        const ansMatch = block.match(/\*\*정답\s*:\*\*\s*([①②③④⑤⑥⑦⑧⑨⑩])/);
+        const answerIdx = ansMatch ? CIRCLED_NUMS.indexOf(ansMatch[1]) : -1;
+
+        if (
+          !questionText ||
+          options.length < 4 ||
+          options.some(opt => !opt) ||
+          answerIdx < 0 ||
+          answerIdx >= options.length
+        ) {
+          excludedCount++;
+          return;
+        }
+
+        let whyText = '';
+        let wrongText = '';
+
+        const hasSeparateWrong = /\*\*오답\s*:\*\*/.test(block);
+        if (hasSeparateWrong) {
+          const whyMatch = block.match(/\*\*해설\s*:\*\*\s*([\s\S]*?)(?=\n\s*\*\*오답\s*:\*\*|$)/);
+          const wrongMatch = block.match(/\*\*오답\s*:\*\*\s*([\s\S]*?)$/);
+          whyText = whyMatch ? whyMatch[1].trim() : '';
+          wrongText = wrongMatch ? wrongMatch[1].trim() : '';
+        } else {
+          const expMatch = block.match(/\*\*해설\s*:\*\*\s*([\s\S]*?)$/);
+          const fullExp = expMatch ? expMatch[1].trim() : '';
+
+          if (fullExp) {
+            const lines = fullExp.split('\n');
+            const whyLines = [];
+            const wrongLines = [];
+
+            lines.forEach(line => {
+              const trimmedLine = line.trim();
+              if (/^[①②③④⑤⑥⑦⑧⑨⑩]/.test(trimmedLine)) {
+                wrongLines.push(trimmedLine);
+              } else if (wrongLines.length > 0 && trimmedLine) {
+                wrongLines.push(trimmedLine);
+              } else {
+                whyLines.push(line);
+              }
+            });
+
+            if (wrongLines.length > 0 && whyLines.join('').trim().length > 0) {
+              whyText = whyLines.join('\n').trim();
+              wrongText = wrongLines.join('\n').trim();
+            } else {
+              const inlineSplit = fullExp.split(/(?=\s*[①②③④⑤⑥⑦⑧⑨⑩]\s)/);
+              if (inlineSplit.length > 1 && !/^[①②③④⑤⑥⑦⑧⑨⑩]/.test(inlineSplit[0].trim())) {
+                whyText = inlineSplit[0].trim();
+                wrongText = inlineSplit.slice(1).map(s => s.trim()).join('\n');
+              } else {
+                whyText = fullExp;
+                wrongText = '';
+              }
+            }
+          }
+        }
+
+        validQuestions.push({
+          chapter: chapterCode,
+          part: partStr || `주제 ${chapterNum || 1}`,
+          question: questionText,
+          options: options,
+          answer: answerIdx,
+          why: whyText || "해설이 등록되지 않았습니다.",
+          wrong: wrongText
+        });
+      });
+
+      return {
+        totalBlocks,
+        validQuestions,
+        excludedCount,
+        detectedChapters
+      };
+    }
+
+    // =========================================================================
+    // 사용 설명서 모달 & 클립보드 복사 함수
+    // =========================================================================
+    function openGuideModal() {
+      document.getElementById('guide-template-box').textContent = STANDARD_TEMPLATE_TEXT;
+      document.getElementById('guide-prompt-box').textContent = AI_PROMPT_TEXT;
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    function copyTextWithFeedback(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopyText(text, successMsg));
+      } else {
+        fallbackCopyText(text, successMsg);
+      }
+    }
+
+    function copyTemplateText() {
+      copyTextWithFeedback(STANDARD_TEMPLATE_TEXT, '표준 문제집 기본틀이 클립보드에 복사되었습니다.');
+    }
+
+    function copyAiPromptText() {
+      copyTextWithFeedback(AI_PROMPT_TEXT, 'AI 문제 변환 요청 프롬프트가 클립보드에 복사되었습니다.');
+    }
+
+    // =========================================================================
+    // 문제 관리(편집) 모달: 상세 목록 뷰 vs [간단히 보기] 뷰 + 다중 선택/이동/삭제
+    // =========================================================================
+    let editingOptionsBuffer = [];
+    let selectedEditorIndices = new Set(); // 선택된 문제 인덱스(0-based) 집합
+    let selectedChapterIds = new Set();    // 선택된 단원 ID 집합
+    let isCompactViewMode = false;         // false = 상세 목록 뷰, true = 간단히 보기 뷰
+    let isCompactMultiSelect = false;      // 간단히 보기 상단 [다중 선택 모드] 토글 상태
+    let dragSourceIndex = null;
+    let dragChapterSourceIdx = null;
+    let touchDragState = null;
+    let touchChapterDragState = null;
+    let editingChapterRenameId = null;     // 단원 제목 인라인 수정 중인 단원 ID
+
+    function openEditorModal() {
+      document.getElementById('editor-subject-input').value = QUIZ_CONFIG.subjectTitle || '';
+      selectedEditorIndices.clear();
+      selectedChapterIds.clear();
+      editingChapterRenameId = null;
+      document.getElementById('editor-modal').classList.remove('hidden');
+      updateCompactToggleButtonUI();
+      renderCurrentEditorView();
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editor-modal').classList.add('hidden');
+    }
+
+    function updateSubjectTitle() {
+      const inputEl = document.getElementById('editor-subject-input');
+      const newTitle = inputEl.value.trim();
+      if (!newTitle) {
+        alert('변경할 과목명을 입력해 주세요.');
+        inputEl.focus();
+        return;
+      }
+
+      QUIZ_CONFIG.subjectTitle = newTitle;
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      showToast(`과목명이 '${newTitle}'(으)로 변경되었습니다.`);
+    }
+
+    // [1] '간단히 보기' 모드 토글
+    function toggleCompactViewMode() {
+      isCompactViewMode = !isCompactViewMode;
+      selectedEditorIndices.clear();
+      selectedChapterIds.clear();
+      editingChapterRenameId = null;
+      updateCompactToggleButtonUI();
+      renderCurrentEditorView();
+    }
+
+    function updateCompactToggleButtonUI() {
+      const btn = document.getElementById('btn-toggle-compact-view');
+      if (!btn) return;
+      if (isCompactViewMode) {
+        btn.className = 'px-3.5 py-1.5 rounded-lg bg-amber-500 text-white shadow-sm text-xs font-semibold transition shrink-0 flex items-center justify-center gap-1.5';
+        btn.innerHTML = '<span>📋 상세 목록 보기</span>';
+      } else {
+        btn.className = 'px-3.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold transition shrink-0 flex items-center justify-center gap-1.5';
+        btn.innerHTML = '<span>🧩 간단히 보기</span>';
+      }
+    }
+
+    function renderCurrentEditorView() {
+      if (isCompactViewMode) {
+        renderCompactView();
+      } else {
+        renderEditorList();
+      }
+    }
+
+    // =========================================================================
+    // [1, 2, 3] '간단히 보기' UI 및 상호작용 로직
+    // =========================================================================
+    function toggleCompactMultiSelectMode() {
+      isCompactMultiSelect = !isCompactMultiSelect;
+      if (!isCompactMultiSelect) {
+        // 다중 선택 해제 시 단일 선택(마지막 1개)만 남기거나 초기화
+        if (selectedEditorIndices.size > 1) {
+          const first = Array.from(selectedEditorIndices)[0];
+          selectedEditorIndices.clear();
+          selectedEditorIndices.add(first);
+        }
+        selectedChapterIds.clear();
+      }
+      renderCompactView();
+    }
+
+    // 번호 카드 클릭:
+    // - 다중 선택 OFF: 1번 클릭 -> 파란 테두리 선택 / 이미 선택된 카드 재클릭 -> 상세 수정 창 오픈
+    // - 다중 선택 ON: 클릭할 때마다 여러 문제 토글 선택
+    function handleCompactQuestionClick(qIdx) {
+      if (!isCompactMultiSelect) {
+        if (selectedEditorIndices.has(qIdx) && selectedEditorIndices.size === 1) {
+          // 이미 선택된 문제를 한 번 더 클릭(재클릭) -> 상세 수정 창 바로 열기
+          openQuestionForm(qIdx);
+          return;
+        }
+        selectedChapterIds.clear();
+        selectedEditorIndices.clear();
+        selectedEditorIndices.add(qIdx);
+        renderCompactView();
+      } else {
+        if (selectedEditorIndices.has(qIdx)) {
+          selectedEditorIndices.delete(qIdx);
+        } else {
+          selectedEditorIndices.add(qIdx);
+        }
+        renderCompactView();
+      }
+    }
+
+    // 단원 헤더 선택 토글 (체크박스 또는 길게 누르기)
+    function toggleCompactChapterSelection(chId) {
+      if (!isCompactMultiSelect) {
+        isCompactMultiSelect = true;
+      }
+      if (selectedChapterIds.has(chId)) {
+        selectedChapterIds.delete(chId);
+      } else {
+        selectedChapterIds.add(chId);
+      }
+      renderCompactView();
+    }
+
+    // [추가 기능] '간단히 보기'에서 모든 단원 + 모든 문제 동시 전체 선택 / 전체 해제 토글
+    function toggleCompactSelectAll() {
+      const totalChapters = QUIZ_CONFIG.chapters.length;
+      const totalQuestions = QUIZ_CONFIG.questions.length;
+      if (totalChapters === 0 && totalQuestions === 0) return;
+
+      const isAllSelected =
+        selectedChapterIds.size === totalChapters &&
+        selectedEditorIndices.size === totalQuestions;
+
+      if (isAllSelected) {
+        selectedChapterIds.clear();
+        selectedEditorIndices.clear();
+      } else {
+        if (!isCompactMultiSelect) {
+          isCompactMultiSelect = true;
+        }
+        QUIZ_CONFIG.chapters.forEach(ch => selectedChapterIds.add(ch.id));
+        QUIZ_CONFIG.questions.forEach((_, idx) => selectedEditorIndices.add(idx));
+      }
+
+      renderCompactView();
+    }
+
+    // 간단히 보기 상단 [선택 삭제] (선택된 단원 및 문제 일괄 삭제)
+    function handleCompactSelectedDelete() {
+      const chCount = selectedChapterIds.size;
+      const qCount = selectedEditorIndices.size;
+
+      if (chCount === 0 && qCount === 0) {
+        alert('삭제할 단원 또는 문제를 먼저 선택해 주세요.');
+        return;
+      }
+
+      if (chCount > 0) {
+        const msg = qCount > 0
+          ? `단원을 삭제하면 해당 단원에 포함된 문제들도 모두 함께 삭제되며, 추가로 선택된 ${qCount}개의 문제도 함께 삭제됩니다. 계속하시겠습니까?`
+          : `단원을 삭제하면 해당 단원에 포함된 문제들도 모두 함께 삭제됩니다. 계속하시겠습니까?`;
+        if (!confirm(msg)) return;
+      } else {
+        if (!confirm(`선택한 ${qCount}개의 문제를 정말 삭제하시겠습니까?`)) return;
+      }
+
+      // 1) 삭제 대상 문제 인덱스 집합 구성 (선택된 단원의 모든 문제 + 직접 선택된 문제)
+      const deleteQSet = new Set(selectedEditorIndices);
+      QUIZ_CONFIG.questions.forEach((q, idx) => {
+        if (selectedChapterIds.has(q.chapter)) {
+          deleteQSet.add(idx);
+        }
+      });
+
+      const survivingOldIndices = [];
+      const newQuestions = [];
+      QUIZ_CONFIG.questions.forEach((q, oldIdx) => {
+        if (!deleteQSet.has(oldIdx)) {
+          survivingOldIndices.push(oldIdx);
+          newQuestions.push(q);
+        }
+      });
+
+      const remappedAnswers = {};
+      survivingOldIndices.forEach((oldIdx, newIdx) => {
+        const oldRec = state.answers[oldIdx + 1];
+        if (oldRec) {
+          remappedAnswers[newIdx + 1] = oldRec;
+        }
+      });
+
+      QUIZ_CONFIG.questions = newQuestions;
+      state.answers = remappedAnswers;
+      state.drafts = {};
+
+      // 2) 선택된 단원 정보 삭제
+      if (chCount > 0) {
+        QUIZ_CONFIG.chapters = QUIZ_CONFIG.chapters.filter(ch => !selectedChapterIds.has(ch.id));
+      }
+
+      selectedEditorIndices.clear();
+      selectedChapterIds.clear();
+
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      saveState();
+      renderAll();
+      renderCompactView();
+      showToast('선택한 항목이 삭제되었습니다.');
+    }
+
+    // 단원 제목 인라인 수정 시작 / 저장
+    function startInlineChapterEdit(chId) {
+      editingChapterRenameId = chId;
+      renderCompactView();
+      setTimeout(() => {
+        const inp = document.getElementById(`inline-ch-title-${chId}`);
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }, 30);
+    }
+
+    function saveInlineChapterEdit(chId) {
+      const inp = document.getElementById(`inline-ch-title-${chId}`);
+      if (!inp) return;
+      const newTitle = inp.value.trim();
+      if (newTitle) {
+        const chObj = QUIZ_CONFIG.chapters.find(c => c.id === chId);
+        if (chObj) {
+          chObj.title = newTitle;
+        }
+      }
+      editingChapterRenameId = null;
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      renderAll();
+      renderCompactView();
+      showToast('단원 제목이 수정되었습니다.');
+    }
+
+    function addCompactNewChapter() {
+      const nextNum = QUIZ_CONFIG.chapters.length + 1;
+      let newId = `ch${nextNum}`;
+      let suffix = nextNum;
+      while (QUIZ_CONFIG.chapters.some(c => c.id === newId)) {
+        suffix++;
+        newId = `ch${suffix}`;
+      }
+      const padded = String(suffix).padStart(2, '0');
+      QUIZ_CONFIG.chapters.push({
+        id: newId,
+        title: `주제 ${suffix}. 새 단원 제목`
+      });
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      renderAll();
+      renderCompactView();
+      showToast(`새 단원 '${newId}'이(가) 추가되었습니다.`);
+    }
+
+    // [2] 단일 또는 다중 선택된 문제들을 지정된 단원/위치로 일괄 이동 (소속 chapter/part 및 순서 재배치)
+    function moveSelectedQuestionsToTarget(movingIndices, targetChapterId, targetInsertGlobalIdx) {
+      const uniqueSortedMoving = Array.from(new Set(movingIndices)).sort((a, b) => a - b);
+      if (uniqueSortedMoving.length === 0) return;
+
+      const movingSet = new Set(uniqueSortedMoving);
+
+      // 대상 단원의 대표 part 이름 가져오기
+      const targetChapterObj = QUIZ_CONFIG.chapters.find(c => c.id === targetChapterId);
+      const sampleInTarget = QUIZ_CONFIG.questions.find((q, i) => !movingSet.has(i) && q.chapter === targetChapterId);
+      const inheritedPart = sampleInTarget
+        ? sampleInTarget.part
+        : (targetChapterObj ? targetChapterObj.title : targetChapterId);
+
+      // 풀이 기록과 문제 객체를 묶어서 이동
+      const paired = QUIZ_CONFIG.questions.map((q, idx) => ({
+        q,
+        answerRec: state.answers[idx + 1] || null,
+        draftVal: state.drafts[idx + 1] !== undefined ? state.drafts[idx + 1] : null,
+        wasMoving: movingSet.has(idx)
+      }));
+
+      const movingItems = paired.filter(p => p.wasMoving).map(p => {
+        if (p.q.chapter !== targetChapterId) {
+          p.q.chapter = targetChapterId;
+          p.q.part = inheritedPart;
+        }
+        return p;
+      });
+
+      // targetInsertGlobalIdx 이전에 있던 비이동 항목의 개수를 계산하여 정확한 삽입 인덱스 산출
+      let nonMovingBeforeTarget = 0;
+      for (let i = 0; i < targetInsertGlobalIdx && i < paired.length; i++) {
+        if (!paired[i].wasMoving) {
+          nonMovingBeforeTarget++;
+        }
+      }
+
+      const remainingItems = paired.filter(p => !p.wasMoving);
+      remainingItems.splice(nonMovingBeforeTarget, 0, ...movingItems);
+
+      QUIZ_CONFIG.questions = remainingItems.map(p => p.q);
+
+      const newAnswers = {};
+      const newDrafts = {};
+      const newSelectedIndices = new Set();
+
+      remainingItems.forEach((p, newIdx) => {
+        if (p.answerRec) newAnswers[newIdx + 1] = p.answerRec;
+        if (p.draftVal !== null) newDrafts[newIdx + 1] = p.draftVal;
+        if (p.wasMoving) newSelectedIndices.add(newIdx);
+      });
+
+      state.answers = newAnswers;
+      state.drafts = newDrafts;
+      selectedEditorIndices = newSelectedIndices;
+
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      saveState();
+      renderAll();
+      renderCompactView();
+      showToast(
+        movingItems.length > 1
+          ? `선택한 ${movingItems.length}개 문제가 이동되었습니다.`
+          : `문제가 이동되었습니다.`
+      );
+    }
+
+    // [3] 단원 통째로 순서 이동 (단원 내부 문제들도 함께 통째로 이동 및 재정렬)
+    function moveWholeChapterBlock(fromChIdx, toChIdx) {
+      if (fromChIdx === toChIdx || fromChIdx < 0 || toChIdx < 0 || fromChIdx >= QUIZ_CONFIG.chapters.length || toChIdx >= QUIZ_CONFIG.chapters.length) {
+        return;
+      }
+
+      // 1) chapters 배열 순서 이동
+      const updatedChapters = [...QUIZ_CONFIG.chapters];
+      const [movedChapter] = updatedChapters.splice(fromChIdx, 1);
+      updatedChapters.splice(toChIdx, 0, movedChapter);
+      QUIZ_CONFIG.chapters = updatedChapters;
+
+      // 2) 새로운 단원 순서대로 소속 문제들과 풀이 기록을 통째로 재배열
+      const paired = QUIZ_CONFIG.questions.map((q, idx) => ({
+        q,
+        answerRec: state.answers[idx + 1] || null,
+        draftVal: state.drafts[idx + 1] !== undefined ? state.drafts[idx + 1] : null
+      }));
+
+      const reorderedPaired = [];
+      const assignedFlags = new Array(paired.length).fill(false);
+
+      updatedChapters.forEach(ch => {
+        paired.forEach((item, idx) => {
+          if (!assignedFlags[idx] && item.q.chapter === ch.id) {
+            reorderedPaired.push(item);
+            assignedFlags[idx] = true;
+          }
+        });
+      });
+
+      // 혹시 미분류된 문제가 있다면 뒤에 보존
+      paired.forEach((item, idx) => {
+        if (!assignedFlags[idx]) {
+          reorderedPaired.push(item);
+        }
+      });
+
+      QUIZ_CONFIG.questions = reorderedPaired.map(p => p.q);
+      const newAnswers = {};
+      const newDrafts = {};
+      reorderedPaired.forEach((p, newIdx) => {
+        if (p.answerRec) newAnswers[newIdx + 1] = p.answerRec;
+        if (p.draftVal !== null) newDrafts[newIdx + 1] = p.draftVal;
+      });
+      state.answers = newAnswers;
+      state.drafts = newDrafts;
+      selectedEditorIndices.clear();
+
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      saveState();
+      renderAll();
+      renderCompactView();
+      showToast(`'${movedChapter.title}' 단원과 소속 문제가 함께 이동되었습니다.`);
+    }
+
+    // 간단히 보기: 문제 번호 카드 드래그 이벤트
+    let compactDragType = null; // 'question' | 'chapter'
+    let compactDragMovingIndices = [];
+    let compactDragChapterIdx = null;
+    let compactLongPressTimer = null;
+
+    function handleCompactPillDragStart(e, qIdx) {
+      compactDragType = 'question';
+      if (isCompactMultiSelect && selectedEditorIndices.has(qIdx)) {
+        compactDragMovingIndices = Array.from(selectedEditorIndices);
+      } else {
+        selectedEditorIndices.clear();
+        selectedEditorIndices.add(qIdx);
+        compactDragMovingIndices = [qIdx];
+      }
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', `q:${qIdx}`);
+      const pill = e.currentTarget;
+      setTimeout(() => {
+        compactDragMovingIndices.forEach(idx => {
+          const el = document.querySelector(`.compact-q-pill[data-qidx="${idx}"]`);
+          if (el) el.classList.add('editor-item-dragging');
+        });
+      }, 0);
+    }
+
+    function handleCompactPillDragOver(e, targetQIdx) {
+      if (compactDragType !== 'question') return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = 'move';
+
+      document.querySelectorAll('.compact-q-pill').forEach(el => {
+        el.classList.remove('compact-drop-left', 'compact-drop-right');
+      });
+      document.querySelectorAll('.compact-chapter-block').forEach(el => {
+        el.classList.remove('compact-chapter-drop-inside');
+      });
+
+      const pill = e.currentTarget;
+      const rect = pill.getBoundingClientRect();
+      const isLeft = e.clientX < rect.left + rect.width / 2;
+      pill.classList.add(isLeft ? 'compact-drop-left' : 'compact-drop-right');
+      pill.dataset.dropSide = isLeft ? 'left' : 'right';
+    }
+
+    function handleCompactPillDrop(e, targetQIdx, targetChapterId) {
+      if (compactDragType !== 'question') return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const pill = e.currentTarget;
+      const side = pill.dataset.dropSide || 'right';
+      clearCompactDragIndicators();
+
+      const insertGlobalIdx = side === 'left' ? targetQIdx : targetQIdx + 1;
+      const moving = [...compactDragMovingIndices];
+      compactDragType = null;
+      compactDragMovingIndices = [];
+
+      moveSelectedQuestionsToTarget(moving, targetChapterId, insertGlobalIdx);
+    }
+
+    // 간단히 보기: 단원 헤더 드래그 (단원 통째로 이동 OR 문제를 빈 단원/단원 헤더로 드롭)
+    function handleCompactChapterDragStart(e, chIdx) {
+      compactDragType = 'chapter';
+      compactDragChapterIdx = chIdx;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', `ch:${chIdx}`);
+      const block = e.currentTarget.closest('.compact-chapter-block');
+      if (block) {
+        setTimeout(() => block.classList.add('editor-item-dragging'), 0);
+      }
+    }
+
+    function handleCompactChapterDragOver(e, targetChIdx) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+
+      document.querySelectorAll('.compact-chapter-block').forEach(el => {
+        el.classList.remove('editor-drop-above', 'editor-drop-below', 'compact-chapter-drop-inside');
+      });
+      document.querySelectorAll('.compact-q-pill').forEach(el => {
+        el.classList.remove('compact-drop-left', 'compact-drop-right');
+      });
+
+      const block = e.currentTarget;
+      if (compactDragType === 'chapter') {
+        if (compactDragChapterIdx === targetChIdx) return;
+        const rect = block.getBoundingClientRect();
+        const isAbove = e.clientY < rect.top + rect.height / 2;
+        block.classList.add(isAbove ? 'editor-drop-above' : 'editor-drop-below');
+        block.dataset.dropPos = isAbove ? 'above' : 'below';
+      } else if (compactDragType === 'question') {
+        block.classList.add('compact-chapter-drop-inside');
+      }
+    }
+
+    function handleCompactChapterDrop(e, targetChIdx, targetChapterId) {
+      e.preventDefault();
+      const block = e.currentTarget;
+      const dropPos = block.dataset.dropPos || 'below';
+      clearCompactDragIndicators();
+
+      if (compactDragType === 'chapter') {
+        const fromIdx = compactDragChapterIdx;
+        compactDragType = null;
+        compactDragChapterIdx = null;
+        if (fromIdx === null || fromIdx === targetChIdx) return;
+
+        let insertIdx = dropPos === 'above' ? targetChIdx : targetChIdx + 1;
+        if (fromIdx < insertIdx) insertIdx -= 1;
+        moveWholeChapterBlock(fromIdx, insertIdx);
+      } else if (compactDragType === 'question') {
+        const moving = [...compactDragMovingIndices];
+        compactDragType = null;
+        compactDragMovingIndices = [];
+
+        // 해당 단원의 마지막 문제 뒤 위치 계산
+        let lastIdxInChapter = -1;
+        QUIZ_CONFIG.questions.forEach((q, idx) => {
+          if (q.chapter === targetChapterId) lastIdxInChapter = idx;
+        });
+        const insertGlobalIdx = lastIdxInChapter !== -1 ? lastIdxInChapter + 1 : QUIZ_CONFIG.questions.length;
+        moveSelectedQuestionsToTarget(moving, targetChapterId, insertGlobalIdx);
+      }
+    }
+
+    function clearCompactDragIndicators() {
+      document.querySelectorAll('.editor-item-dragging, .editor-drop-above, .editor-drop-below, .compact-drop-left, .compact-drop-right, .compact-chapter-drop-inside').forEach(el => {
+        el.classList.remove('editor-item-dragging', 'editor-drop-above', 'editor-drop-below', 'compact-drop-left', 'compact-drop-right', 'compact-chapter-drop-inside');
+      });
+    }
+
+    function handleCompactDragEnd() {
+      compactDragType = null;
+      compactDragMovingIndices = [];
+      compactDragChapterIdx = null;
+      clearCompactDragIndicators();
+    }
+
+    // 모바일 터치 드래그 지원 (간단히 보기 번호 카드 & 단원 헤더)
+    let compactTouchState = null;
+
+    function handleCompactPillTouchStart(e, qIdx) {
+      if (e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const startX = touch.clientX;
+      const startY = touch.clientY;
+      compactLongPressTimer = setTimeout(() => {
+        const moving = (isCompactMultiSelect && selectedEditorIndices.has(qIdx))
+          ? Array.from(selectedEditorIndices)
+          : [qIdx];
+        if (!isCompactMultiSelect) {
+          selectedEditorIndices.clear();
+          selectedEditorIndices.add(qIdx);
+        }
+        compactTouchState = {
+          type: 'question',
+          movingIndices: moving,
+          targetQIdx: qIdx,
+          targetChapterId: QUIZ_CONFIG.questions[qIdx]?.chapter || 'ch1',
+          dropSide: 'right',
+          moved: false
+        };
+        moving.forEach(idx => {
+          const el = document.querySelector(`.compact-q-pill[data-qidx="${idx}"]`);
+          if (el) el.classList.add('editor-item-dragging');
+        });
+        if (navigator.vibrate) navigator.vibrate(25);
+      }, 260);
+
+      const onMove = (ev) => {
+        if (!compactTouchState) {
+          const t = ev.touches[0];
+          if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10) {
+            clearTimeout(compactLongPressTimer);
+          }
+          return;
+        }
+        ev.preventDefault();
+        compactTouchState.moved = true;
+        const t = ev.touches[0];
+        clearCompactDragIndicators();
+        compactTouchState.movingIndices.forEach(idx => {
+          const el = document.querySelector(`.compact-q-pill[data-qidx="${idx}"]`);
+          if (el) el.classList.add('editor-item-dragging');
+        });
+
+        const elemUnder = document.elementFromPoint(t.clientX, t.clientY);
+        const pill = elemUnder?.closest('.compact-q-pill');
+        const chBlock = elemUnder?.closest('.compact-chapter-block');
+
+        if (pill) {
+          const rect = pill.getBoundingClientRect();
+          const isLeft = t.clientX < rect.left + rect.width / 2;
+          pill.classList.add(isLeft ? 'compact-drop-left' : 'compact-drop-right');
+          compactTouchState.targetQIdx = Number(pill.dataset.qidx);
+          compactTouchState.targetChapterId = pill.dataset.chapterid;
+          compactTouchState.dropSide = isLeft ? 'left' : 'right';
+        } else if (chBlock) {
+          chBlock.classList.add('compact-chapter-drop-inside');
+          compactTouchState.targetQIdx = null;
+          compactTouchState.targetChapterId = chBlock.dataset.chapterid;
+        }
+      };
+
+      const onEnd = () => {
+        clearTimeout(compactLongPressTimer);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onEnd);
+        if (!compactTouchState) return;
+
+        const st = compactTouchState;
+        compactTouchState = null;
+        clearCompactDragIndicators();
+
+        if (!st.moved) return;
+
+        if (st.targetQIdx !== null) {
+          const insertIdx = st.dropSide === 'left' ? st.targetQIdx : st.targetQIdx + 1;
+          moveSelectedQuestionsToTarget(st.movingIndices, st.targetChapterId, insertIdx);
+        } else if (st.targetChapterId) {
+          let lastIdx = -1;
+          QUIZ_CONFIG.questions.forEach((q, i) => {
+            if (q.chapter === st.targetChapterId) lastIdx = i;
+          });
+          moveSelectedQuestionsToTarget(st.movingIndices, st.targetChapterId, lastIdx !== -1 ? lastIdx + 1 : QUIZ_CONFIG.questions.length);
+        }
+      };
+
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('touchend', onEnd);
+    }
+
+    function handleCompactChapterTouchStart(e, chIdx, chId) {
+      if (e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const startX = touch.clientX;
+      const startY = touch.clientY;
+      let longPressed = false;
+
+      compactLongPressTimer = setTimeout(() => {
+        longPressed = true;
+        compactTouchState = {
+          type: 'chapter',
+          fromChIdx: chIdx,
+          targetChIdx: chIdx,
+          dropPos: 'below',
+          moved: false
+        };
+        const block = document.querySelector(`.compact-chapter-block[data-chidx="${chIdx}"]`);
+        if (block) block.classList.add('editor-item-dragging');
+        if (navigator.vibrate) navigator.vibrate(25);
+      }, 280);
+
+      const onMove = (ev) => {
+        if (!compactTouchState) {
+          const t = ev.touches[0];
+          if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10) {
+            clearTimeout(compactLongPressTimer);
+          }
+          return;
+        }
+        ev.preventDefault();
+        compactTouchState.moved = true;
+        const t = ev.touches[0];
+        clearCompactDragIndicators();
+        const srcBlock = document.querySelector(`.compact-chapter-block[data-chidx="${chIdx}"]`);
+        if (srcBlock) srcBlock.classList.add('editor-item-dragging');
+
+        const elemUnder = document.elementFromPoint(t.clientX, t.clientY);
+        const chBlock = elemUnder?.closest('.compact-chapter-block');
+        if (chBlock) {
+          const rect = chBlock.getBoundingClientRect();
+          const isAbove = t.clientY < rect.top + rect.height / 2;
+          chBlock.classList.add(isAbove ? 'editor-drop-above' : 'editor-drop-below');
+          compactTouchState.targetChIdx = Number(chBlock.dataset.chidx);
+          compactTouchState.dropPos = isAbove ? 'above' : 'below';
+        }
+      };
+
+      const onEnd = () => {
+        clearTimeout(compactLongPressTimer);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onEnd);
+        if (!compactTouchState) return;
+
+        const st = compactTouchState;
+        compactTouchState = null;
+        clearCompactDragIndicators();
+
+        if (!st.moved && longPressed) {
+          // 움직이지 않고 길게 누르기만 했을 경우 해당 단원 선택 토글
+          toggleCompactChapterSelection(chId);
+          return;
+        }
+        if (st.fromChIdx !== st.targetChIdx) {
+          let insertIdx = st.dropPos === 'above' ? st.targetChIdx : st.targetChIdx + 1;
+          if (st.fromChIdx < insertIdx) insertIdx -= 1;
+          moveWholeChapterBlock(st.fromChIdx, insertIdx);
+        }
+      };
+
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('touchend', onEnd);
+    }
+
+    // [1] 첨부 이미지와 동일한 계층 구조의 '간단히 보기' 렌더링
+    function renderCompactView() {
+      const totalCount = QUIZ_CONFIG.questions.length;
+      document.getElementById('editor-total-count').textContent = totalCount;
+      const body = document.getElementById('editor-body');
+
+      // 상단 [선택 삭제] 버튼 배지 카운트 계산 (단원 전체 선택 시 중복 카운트 방지)
+      let extraSelectedQCount = 0;
+      selectedEditorIndices.forEach(idx => {
+        const q = QUIZ_CONFIG.questions[idx];
+        if (q && !selectedChapterIds.has(q.chapter)) {
+          extraSelectedQCount++;
+        }
+      });
+      const totalSelectedCount = selectedChapterIds.size + extraSelectedQCount;
+      const isAllCompactSelected =
+        (QUIZ_CONFIG.chapters.length > 0 || totalCount > 0) &&
+        selectedChapterIds.size === QUIZ_CONFIG.chapters.length &&
+        selectedEditorIndices.size === totalCount;
+
+      let html = `
+        <!-- 간단히 보기 상단 컨트롤 바: [다중 선택 모드] 토글 + [선택 삭제] + [+ 단원 추가] -->
+        <div class="mb-4 p-3 rounded-xl bg-slate-100/95 dark:bg-[#2a2a2d] border border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-20 backdrop-blur-md">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="toggleCompactMultiSelectMode()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 border ${
+              isCompactMultiSelect
+                ? 'bg-blue-500 text-white border-blue-600 shadow-sm'
+                : 'bg-white dark:bg-[#1e1e20] text-slate-700 dark:text-slate-200 border-slate-300 dark:border-white/15 hover:border-blue-400'
+            }">
+              <span>${isCompactMultiSelect ? '☑️ 다중 선택 모드 ON' : '⬜ 다중 선택 모드'}</span>
+            </button>
+
+            <button type="button" onclick="handleCompactSelectedDelete()" ${totalSelectedCount === 0 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 disabled:bg-slate-300 dark:disabled:bg-white/10 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm transition flex items-center gap-1">
+              <span>🗑️ 선택 삭제${totalSelectedCount > 0 ? ` (${totalSelectedCount})` : ''}</span>
+            </button>
+
+            <button type="button" onclick="addCompactNewChapter()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-white/10 hover:bg-slate-200/70 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 text-xs font-semibold transition">
+              + 단원 추가
+            </button>
+            <button type="button"
+                    onclick="toggleCompactSelectAll()"
+                    ${QUIZ_CONFIG.chapters.length === 0 && totalCount === 0 ? 'disabled' : ''}
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border disabled:opacity-40 disabled:cursor-not-allowed ${
+                      isAllCompactSelected
+                        ? 'bg-indigo-500 text-white border-indigo-600 shadow-sm hover:bg-indigo-600'
+                        : 'bg-white dark:bg-white/10 hover:bg-slate-200/70 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border-slate-200/90 dark:border-white/10'
+                    }">
+              ${isAllCompactSelected ? '✖️ 전체 해제' : '✅ 전체 선택'}
+            </button>
+          </div>
+
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">
+            ${isCompactMultiSelect
+              ? '단원 제목/체크박스 클릭: 단원 전체 선택 · 꾹 눌러 드래그: 함께 이동'
+              : '번호 클릭: 선택 · 재클릭: 수정 · 단원 클릭: 전체 선택 · 우측 숫자 클릭: 문제 추가'}
+          </span>
+        </div>
+      `;
+
+      if (QUIZ_CONFIG.chapters.length === 0 && totalCount === 0) {
+        html += `
+          <div class="h-64 flex flex-col items-center justify-center text-center text-slate-400">
+            <div class="text-4xl mb-2">📭</div>
+            <p class="text-sm font-semibold">등록된 단원과 문제가 없습니다.</p>
+          </div>
+        `;
+        body.innerHTML = html;
+        return;
+      }
+
+      html += `<div class="space-y-4">`;
+
+      QUIZ_CONFIG.chapters.forEach((ch, chIdx) => {
+        const chapterItems = [];
+        QUIZ_CONFIG.questions.forEach((q, globalIdx) => {
+          if (q.chapter === ch.id) {
+            chapterItems.push({ q, globalIdx });
+          }
+        });
+
+        const isChSelected =
+          selectedChapterIds.has(ch.id) ||
+          (chapterItems.length > 0 && chapterItems.every(item => selectedEditorIndices.has(item.globalIdx)));
+        const isRenaming = editingChapterRenameId === ch.id;
+
+        html += `
+          <div data-chidx="${chIdx}"
+               data-chapterid="${escapeHtml(ch.id)}"
+               ondragover="handleCompactChapterDragOver(event, ${chIdx})"
+               ondrop="handleCompactChapterDrop(event, ${chIdx}, '${escapeHtml(ch.id)}')"
+               class="compact-chapter-block rounded-2xl p-4 bg-slate-50/95 dark:bg-[#252528] border ${
+                 isChSelected
+                   ? 'border-blue-500 ring-2 ring-blue-500/30 bg-blue-50/40 dark:bg-blue-500/10'
+                   : 'border-slate-200/80 dark:border-white/10'
+               }">
+            <!-- 1) 단원 헤더 줄: 왼쪽 단원 제목(클릭 시 전체 선택 / 꾹 눌러 순서 이동), 오른쪽 끝 문제 개수(클릭 시 해당 단원 새 문제 추가) -->
+            <div draggable="${!isRenaming}"
+                 ondragstart="handleCompactChapterDragStart(event, ${chIdx})"
+                 ondragend="handleCompactDragEnd()"
+                 ontouchstart="handleCompactChapterTouchStart(event, ${chIdx}, '${escapeHtml(ch.id)}')"
+                 class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200/70 dark:border-white/10 cursor-grab active:cursor-grabbing select-none group">
+              
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                ${isCompactMultiSelect ? `
+                  <input type="checkbox"
+                         ${isChSelected ? 'checked' : ''}
+                         onclick="event.stopPropagation()"
+                         onchange="toggleCompactChapterSelection('${escapeHtml(ch.id)}')"
+                         class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0"
+                         title="단원 및 소속 문제 전체 선택/해제" />
+                ` : `
+                  <span class="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 text-sm font-bold shrink-0" title="꾹 눌러서 단원 통째로 순서 이동">≡</span>
+                `}
+
+                ${isRenaming ? `
+                  <div class="flex items-center gap-1.5 flex-1" onclick="event.stopPropagation()">
+                    <input id="inline-ch-title-${escapeHtml(ch.id)}" type="text" value="${escapeHtml(ch.title)}" onkeydown="if(event.key==='Enter') saveInlineChapterEdit('${escapeHtml(ch.id)}')" class="flex-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#1e1e20] border border-blue-500 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
+                    <button type="button" onclick="saveInlineChapterEdit('${escapeHtml(ch.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-500 text-white text-xs font-semibold">저장</button>
+                  </div>
+                ` : `
+                  <span onclick="event.stopPropagation(); toggleCompactChapterSelection('${escapeHtml(ch.id)}')"
+                        ondblclick="event.stopPropagation(); startInlineChapterEdit('${escapeHtml(ch.id)}')"
+                        title="클릭: 이 단원의 모든 문제 전체 선택/해제 · 더블클릭: 단원명 수정"
+                        class="text-xs sm:text-sm font-bold ${isChSelected ? 'text-blue-600 dark:text-blue-400' : 'text-slate-700 dark:text-slate-200'} hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer truncate transition">
+                    ${escapeHtml(ch.title)}
+                  </span>
+                  <button type="button" onclick="event.stopPropagation(); startInlineChapterEdit('${escapeHtml(ch.id)}')" class="opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded text-[11px] text-slate-400 hover:text-blue-500 transition shrink-0" title="단원 제목 수정">
+                    ✏️
+                  </button>
+                `}
+              </div>
+
+              <!-- 오른쪽 끝 문제 개수 버튼: 클릭 시 해당 단원(chapter, part)이 자동 입력된 새 문제 추가 창 오픈 -->
+              <button type="button"
+                      onclick="event.stopPropagation(); openQuestionForm(-1, '${escapeHtml(ch.id)}')"
+                      title="클릭하여 '${escapeHtml(ch.title)}' 단원에 새 문제 추가"
+                      class="px-2.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-white/10 hover:bg-blue-500 hover:text-white dark:hover:bg-blue-500 dark:hover:text-white border border-transparent hover:border-blue-400 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer transition-all shrink-0 flex items-center gap-1">
+                <span>${chapterItems.length}</span>
+                <span class="text-[10px] opacity-80">+</span>
+              </button>
+            </div>
+
+            <!-- 2) 문제 번호 그리드: 둥근 사각형 번호 카드(1, 2, 3, 4...) 가로 나열 -->
+            <div class="flex flex-wrap gap-2">
+              ${chapterItems.length === 0 ? `
+                <div class="w-full py-3 text-center text-xs text-slate-400 dark:text-slate-500 border border-dashed border-slate-200 dark:border-white/10 rounded-xl">
+                  문제를 이 영역으로 드래그하여 단원을 이동할 수 있습니다
+                </div>
+              ` : chapterItems.map(({ q, globalIdx }) => {
+                const qNum = globalIdx + 1;
+                const isSelected = selectedEditorIndices.has(globalIdx);
+                const pillCls = isSelected
+                  ? 'bg-blue-500/15 dark:bg-blue-500/25 border-2 border-blue-500 text-blue-700 dark:text-blue-200 font-bold shadow-xs scale-[1.03]'
+                  : 'bg-white dark:bg-[#1e1e20] border border-slate-200/90 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:bg-blue-50/40 dark:hover:bg-blue-500/10 font-semibold';
+
+                return `
+                  <button type="button"
+                          draggable="true"
+                          data-qidx="${globalIdx}"
+                          data-chapterid="${escapeHtml(ch.id)}"
+                          onclick="handleCompactQuestionClick(${globalIdx})"
+                          ondragstart="handleCompactPillDragStart(event, ${globalIdx})"
+                          ondragover="handleCompactPillDragOver(event, ${globalIdx})"
+                          ondrop="handleCompactPillDrop(event, ${globalIdx}, '${escapeHtml(ch.id)}')"
+                          ondragend="handleCompactDragEnd()"
+                          ontouchstart="handleCompactPillTouchStart(event, ${globalIdx})"
+                          title="Q${qNum}. ${escapeHtml(q.question)}"
+                          class="compact-q-pill relative w-11 h-10 rounded-xl text-sm flex items-center justify-center cursor-pointer select-none ${pillCls}">
+                    ${qNum}
+                    ${isCompactMultiSelect && isSelected ? `
+                      <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-blue-500 text-white text-[10px] flex items-center justify-center font-bold shadow-xs">✓</span>
+                    ` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      body.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 상세 목록 뷰 (기존 목록 편집 + 체크박스 일괄 삭제 + 드래그 순서 이동)
+    // =========================================================================
+    function toggleSelectAllEditor(checked) {
+      selectedEditorIndices.clear();
+      if (checked) {
+        QUIZ_CONFIG.questions.forEach((_, idx) => selectedEditorIndices.add(idx));
+      }
+      renderEditorList();
+    }
+
+    function toggleSelectEditorItem(idx, checked) {
+      if (checked) {
+        selectedEditorIndices.add(idx);
+      } else {
+        selectedEditorIndices.delete(idx);
+      }
+      renderEditorList();
+    }
+
+    function bulkDeleteSelectedQuestions() {
+      const count = selectedEditorIndices.size;
+      if (count === 0) {
+        alert('삭제할 문제를 먼저 체크박스로 선택해 주세요.');
+        return;
+      }
+
+      if (!confirm(`선택한 ${count}개의 문제를 정말 삭제하시겠습니까?`)) return;
+
+      const survivingOldIndices = [];
+      const newQuestions = [];
+      QUIZ_CONFIG.questions.forEach((q, oldIdx) => {
+        if (!selectedEditorIndices.has(oldIdx)) {
+          survivingOldIndices.push(oldIdx);
+          newQuestions.push(q);
+        }
+      });
+
+      const remappedAnswers = {};
+      survivingOldIndices.forEach((oldIdx, newIdx) => {
+        const oldRec = state.answers[oldIdx + 1];
+        if (oldRec) {
+          remappedAnswers[newIdx + 1] = oldRec;
+        }
+      });
+
+      QUIZ_CONFIG.questions = newQuestions;
+      state.answers = remappedAnswers;
+      state.drafts = {};
+      selectedEditorIndices.clear();
+
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      saveState();
+      renderAll();
+      renderEditorList();
+      showToast(`선택한 ${count}개의 문제가 일괄 삭제되었습니다.`);
+    }
+
+    function reorderQuestionsAndAnswers(fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= QUIZ_CONFIG.questions.length || toIdx >= QUIZ_CONFIG.questions.length) {
+        return;
+      }
+
+      const paired = QUIZ_CONFIG.questions.map((q, idx) => ({
+        q,
+        answerRec: state.answers[idx + 1] || null,
+        draftVal: state.drafts[idx + 1] !== undefined ? state.drafts[idx + 1] : null
+      }));
+
+      const [moved] = paired.splice(fromIdx, 1);
+      paired.splice(toIdx, 0, moved);
+
+      QUIZ_CONFIG.questions = paired.map(p => p.q);
+
+      const newAnswers = {};
+      const newDrafts = {};
+      paired.forEach((p, newIdx) => {
+        if (p.answerRec) newAnswers[newIdx + 1] = p.answerRec;
+        if (p.draftVal !== null) newDrafts[newIdx + 1] = p.draftVal;
+      });
+      state.answers = newAnswers;
+      state.drafts = newDrafts;
+      selectedEditorIndices.clear();
+
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      saveState();
+      renderAll();
+      renderEditorList();
+      showToast(`문제가 Q${fromIdx + 1} → Q${toIdx + 1} 위치로 이동되었습니다.`);
+    }
+
+    function handleEditorDragStart(e, idx) {
+      dragSourceIndex = idx;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(idx));
+      const card = e.currentTarget.closest('.editor-item-card');
+      if (card) {
+        setTimeout(() => card.classList.add('editor-item-dragging'), 0);
+      }
+    }
+
+    function handleEditorDragOver(e, idx) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      if (dragSourceIndex === null || dragSourceIndex === idx) return;
+
+      const card = e.currentTarget;
+      const rect = card.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+
+      document.querySelectorAll('.editor-item-card').forEach(el => {
+        el.classList.remove('editor-drop-above', 'editor-drop-below');
+      });
+
+      if (e.clientY < midY) {
+        card.classList.add('editor-drop-above');
+        card.dataset.dropPos = 'above';
+      } else {
+        card.classList.add('editor-drop-below');
+        card.dataset.dropPos = 'below';
+      }
+    }
+
+    function handleEditorDragLeave(e) {
+      const card = e.currentTarget;
+      card.classList.remove('editor-drop-above', 'editor-drop-below');
+    }
+
+    function handleEditorDrop(e, targetIdx) {
+      e.preventDefault();
+      const card = e.currentTarget;
+      const dropPos = card.dataset.dropPos || 'below';
+
+      document.querySelectorAll('.editor-item-card').forEach(el => {
+        el.classList.remove('editor-item-dragging', 'editor-drop-above', 'editor-drop-below');
+      });
+
+      if (dragSourceIndex === null || dragSourceIndex === targetIdx) {
+        dragSourceIndex = null;
+        return;
+      }
+
+      let insertIdx = dropPos === 'above' ? targetIdx : targetIdx + 1;
+      if (dragSourceIndex < insertIdx) {
+        insertIdx -= 1;
+      }
+
+      const from = dragSourceIndex;
+      dragSourceIndex = null;
+      reorderQuestionsAndAnswers(from, insertIdx);
+    }
+
+    function handleEditorDragEnd() {
+      dragSourceIndex = null;
+      document.querySelectorAll('.editor-item-card').forEach(el => {
+        el.classList.remove('editor-item-dragging', 'editor-drop-above', 'editor-drop-below');
+      });
+    }
+
+    function handleTouchHandleStart(e, idx) {
+      if (e.touches.length !== 1) return;
+      e.preventDefault();
+      const card = e.currentTarget.closest('.editor-item-card');
+      if (card) card.classList.add('editor-item-dragging');
+      touchDragState = {
+        fromIdx: idx,
+        targetIdx: idx,
+        dropPos: 'below'
+      };
+    }
+
+    function handleTouchHandleMove(e) {
+      if (!touchDragState) return;
+      e.preventDefault();
+      const touch = e.touches[0];
+      const cards = Array.from(document.querySelectorAll('.editor-item-card'));
+      cards.forEach(c => c.classList.remove('editor-drop-above', 'editor-drop-below'));
+
+      for (let i = 0; i < cards.length; i++) {
+        const rect = cards[i].getBoundingClientRect();
+        if (touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+          const itemIdx = Number(cards[i].dataset.index);
+          const isAbove = touch.clientY < rect.top + rect.height / 2;
+          cards[i].classList.add(isAbove ? 'editor-drop-above' : 'editor-drop-below');
+          touchDragState.targetIdx = itemIdx;
+          touchDragState.dropPos = isAbove ? 'above' : 'below';
+          break;
+        }
+      }
+    }
+
+    function handleTouchHandleEnd() {
+      if (!touchDragState) return;
+      const { fromIdx, targetIdx, dropPos } = touchDragState;
+      touchDragState = null;
+
+      document.querySelectorAll('.editor-item-card').forEach(el => {
+        el.classList.remove('editor-item-dragging', 'editor-drop-above', 'editor-drop-below');
+      });
+
+      if (fromIdx === targetIdx) return;
+      let insertIdx = dropPos === 'above' ? targetIdx : targetIdx + 1;
+      if (fromIdx < insertIdx) {
+        insertIdx -= 1;
+      }
+      reorderQuestionsAndAnswers(fromIdx, insertIdx);
+    }
+
+    function renderEditorList() {
+      const totalCount = QUIZ_CONFIG.questions.length;
+      document.getElementById('editor-total-count').textContent = totalCount;
+      const body = document.getElementById('editor-body');
+
+      if (totalCount === 0) {
+        body.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-16 text-slate-400">
+            <div class="text-4xl mb-3">📭</div>
+            <p class="text-sm font-semibold mb-1">등록된 문제가 없습니다.</p>
+            <p class="text-xs mb-4">상단의 [+ 새 문제 추가] 또는 [파일 불러오기]로 문제를 등록해 보세요.</p>
+            <button onclick="openQuestionForm(-1)" class="px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold transition">
+              + 첫 번째 문제 추가하기
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const selectedCount = selectedEditorIndices.size;
+      const isAllSelected = totalCount > 0 && selectedCount === totalCount;
+
+      let html = `
+        <div class="mb-3.5 p-3 rounded-xl bg-slate-100/90 dark:bg-[#2a2a2d] border border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-20 backdrop-blur-md">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none pl-1">
+            <input type="checkbox" ${isAllSelected ? 'checked' : ''} onchange="toggleSelectAllEditor(this.checked)" class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+            <span class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+              전체 선택 / 해제 <span class="text-slate-400 font-normal">(${selectedCount} / ${totalCount})</span>
+            </span>
+          </label>
+          <button type="button" onclick="bulkDeleteSelectedQuestions()" ${selectedCount === 0 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 disabled:bg-slate-300 dark:disabled:bg-white/10 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <span>🗑️ 선택한 문제 일괄 삭제 (${selectedCount}개)</span>
+          </button>
+        </div>
+        <div class="space-y-2.5">
+      `;
+
+      QUIZ_CONFIG.questions.forEach((item, idx) => {
+        const ansNum = Number(item.answer) + 1;
+        const ansPreview = item.options && item.options[item.answer] ? item.options[item.answer] : '';
+        const optCountBadge = `${item.options ? item.options.length : 4}지선다`;
+        const isChecked = selectedEditorIndices.has(idx);
+
+        html += `
+          <div data-index="${idx}"
+               ondragover="handleEditorDragOver(event, ${idx})"
+               ondragleave="handleEditorDragLeave(event)"
+               ondrop="handleEditorDrop(event, ${idx})"
+               class="editor-item-card p-3.5 rounded-xl bg-slate-50/90 dark:bg-[#262629] border ${isChecked ? 'border-blue-500 ring-1 ring-blue-500/30 bg-blue-50/40 dark:bg-blue-500/10' : 'border-slate-200/80 dark:border-white/10'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-blue-400/60">
+            
+            <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+              <div draggable="true"
+                   ondragstart="handleEditorDragStart(event, ${idx})"
+                   ondragend="handleEditorDragEnd()"
+                   ontouchstart="handleTouchHandleStart(event, ${idx})"
+                   ontouchmove="handleTouchHandleMove(event)"
+                   ontouchend="handleTouchHandleEnd()"
+                   class="px-1.5 py-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 cursor-grab active:cursor-grabbing shrink-0 select-none flex items-center justify-center"
+                   title="꾹 눌러서 위아래로 드래그해 순서 이동">
+                <span class="text-base font-bold leading-none tracking-tighter">≡</span>
+              </div>
+
+              <input type="checkbox"
+                     ${isChecked ? 'checked' : ''}
+                     onchange="toggleSelectEditorItem(${idx}, this.checked)"
+                     class="w-4 h-4 mt-1.5 sm:mt-0 rounded accent-blue-600 cursor-pointer shrink-0"
+                     aria-label="Q${idx + 1} 선택" />
+
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
+                    Q${idx + 1}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[11px] font-medium">
+                    ${escapeHtml(item.chapter || 'ch1')}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-[10px] font-semibold">
+                    ${optCountBadge}
+                  </span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    ${escapeHtml(item.part || '')}
+                  </span>
+                </div>
+                <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 line-clamp-2">
+                  ${escapeHtml(item.question)}
+                </p>
+                <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium truncate">
+                  정답: ${CIRCLED_NUMS[item.answer] || ansNum + '번'} ${escapeHtml(ansPreview)}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+              <button onclick="openQuestionForm(${idx})" class="px-3 py-1.5 rounded-lg bg-white dark:bg-white/10 hover:bg-blue-50 dark:hover:bg-blue-500/20 text-blue-600 dark:text-blue-300 border border-slate-200/90 dark:border-white/10 text-xs font-semibold transition">
+                수정
+              </button>
+              <button onclick="deleteQuestionItem(${idx})" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-semibold transition">
+                삭제
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      body.innerHTML = html;
+    }
+
+    // 개별 문제 수정/추가 폼
+    function handleChapterSelectChange(val) {
+      const customWrap = document.getElementById('edit-chapter-custom-wrap');
+      const customInput = document.getElementById('edit-chapter');
+      if (val === '__custom__') {
+        customWrap.classList.remove('hidden');
+        customInput.value = '';
+        customInput.focus();
+      } else {
+        customWrap.classList.add('hidden');
+        customInput.value = val;
+      }
+    }
+
+    function openQuestionForm(index, presetChapterId = null) {
+      const isNew = index === -1;
+
+      let defaultChapterId = QUIZ_CONFIG.chapters[0]?.id || "ch1";
+      let defaultPart = "";
+
+      if (isNew && presetChapterId) {
+        defaultChapterId = presetChapterId;
+        const existingInChapter = QUIZ_CONFIG.questions.find(q => q.chapter === presetChapterId);
+        const chapterObj = QUIZ_CONFIG.chapters.find(c => c.id === presetChapterId);
+        defaultPart = existingInChapter?.part || chapterObj?.title || "";
+      }
+
+      const item = isNew
+        ? {
+            chapter: defaultChapterId,
+            part: defaultPart,
+            question: "",
+            options: ["", "", "", ""],
+            answer: 0,
+            why: "",
+            wrong: ""
+          }
+        : QUIZ_CONFIG.questions[index];
+
+      editingOptionsBuffer = Array.isArray(item.options) && item.options.length >= 4
+        ? [...item.options]
+        : ["", "", "", ""];
+
+      const currentChId = item.chapter || 'ch1';
+      const isExistingChapter = QUIZ_CONFIG.chapters.some(c => c.id === currentChId);
+
+      const chapterOptionsHtml = QUIZ_CONFIG.chapters.map(c => `
+        <option value="${escapeHtml(c.id)}" ${c.id === currentChId ? 'selected' : ''}>
+          ${escapeHtml(c.title)} (${escapeHtml(c.id)})
+        </option>
+      `).join('');
+
+      const body = document.getElementById('editor-body');
+      body.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-4 pb-4 animate-fade-in">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-white/10">
+            <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              ${isNew ? '✨ 새 문제 추가' : `✏️ Q${index + 1} 문제 수정`}
+            </h4>
+            <button onclick="renderCurrentEditorView()" class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-white">
+              ← 목록으로 돌아가기
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">소속 단원 선택 (chapter)</label>
+              <select id="edit-chapter-select" onchange="handleChapterSelectChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#2a2a2d] border border-slate-200 dark:border-white/10 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                ${chapterOptionsHtml}
+                <option value="__custom__" ${!isExistingChapter ? 'selected' : ''}>+ 새 단원 코드 직접 입력...</option>
+              </select>
+              <div id="edit-chapter-custom-wrap" class="${isExistingChapter ? 'hidden' : ''}">
+                <input id="edit-chapter" type="text" value="${escapeHtml(currentChId)}" placeholder="예: ch4" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#2a2a2d] border border-blue-400/60 text-xs font-mono text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">세부 주제 (part)</label>
+              <input id="edit-part" type="text" value="${escapeHtml(item.part || '')}" placeholder="예: 주제 1 - 핵심 개념" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#2a2a2d] border border-slate-200 dark:border-white/10 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">문제 본문 (question) *</label>
+            <textarea id="edit-question" rows="3" placeholder="질문 내용을 입력하세요." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#2a2a2d] border border-slate-200 dark:border-white/10 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">${escapeHtml(item.question || '')}</textarea>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                보기 목록 (options) * <span id="edit-options-count-label" class="text-blue-600 dark:text-blue-400">(${editingOptionsBuffer.length}지선다)</span>
+              </label>
+              <button type="button" onclick="addDynamicOption()" class="px-2.5 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/25 text-xs font-semibold transition">
+                + 보기 추가
+              </button>
+            </div>
+            <div id="edit-options-list" class="space-y-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">정답 선택 *</label>
+            <select id="edit-answer" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#2a2a2d] border border-slate-200 dark:border-white/10 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1">정답인 이유 해설 (why)</label>
+            <textarea id="edit-why" rows="2" placeholder="정답이 왜 맞는지 설명을 입력하세요." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#2a2a2d] border border-slate-200 dark:border-white/10 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">${escapeHtml(item.why || '')}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-rose-600 dark:text-rose-400 mb-1">오답 풀이 해설 (wrong)</label>
+            <textarea id="edit-wrong" rows="3" placeholder="각 오답 보기가 틀린 이유를 입력하세요." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#2a2a2d] border border-slate-200 dark:border-white/10 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">${escapeHtml(item.wrong || '')}</textarea>
+          </div>
+
+          <div class="pt-3 flex items-center justify-end gap-2">
+            <button onclick="renderCurrentEditorView()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium transition">
+              취소
+            </button>
+            <button onclick="saveQuestionForm(${index})" class="px-5 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              ${isNew ? '새 문제 등록' : '수정 내용 저장'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      renderDynamicOptionsUI(Number(item.answer) || 0);
+    }
+
+    function syncBufferFromInputs() {
+      editingOptionsBuffer = editingOptionsBuffer.map((val, idx) => {
+        const el = document.getElementById(`edit-opt-${idx}`);
+        return el ? el.value : val;
+      });
+    }
+
+    function renderDynamicOptionsUI(selectedAnswerIdx) {
+      const listContainer = document.getElementById('edit-options-list');
+      const answerSelect = document.getElementById('edit-answer');
+      const countLabel = document.getElementById('edit-options-count-label');
+      if (!listContainer || !answerSelect) return;
+
+      const totalOpts = editingOptionsBuffer.length;
+      if (countLabel) {
+        countLabel.textContent = `(${totalOpts}지선다)`;
+      }
+
+      const canDelete = totalOpts > 4;
+
+      listContainer.innerHTML = editingOptionsBuffer.map((optVal, i) => `
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 shrink-0 rounded-full bg-slate-200 dark:bg-white/10 text-xs font-bold flex items-center justify-center">${i + 1}</span>
+          <input id="edit-opt-${i}" type="text" value="${escapeHtml(optVal)}" placeholder="${i + 1}번 보기 내용" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#2a2a2d] border border-slate-200 dark:border-white/10 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          ${canDelete ? `
+            <button type="button" onclick="removeDynamicOption(${i})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-semibold transition shrink-0" title="이 보기 삭제">
+              삭제
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+
+      const safeAnswerIdx = selectedAnswerIdx >= 0 && selectedAnswerIdx < totalOpts ? selectedAnswerIdx : 0;
+      answerSelect.innerHTML = editingOptionsBuffer.map((_, i) => `
+        <option value="${i}" ${safeAnswerIdx === i ? 'selected' : ''}>
+          ${i + 1}번 (${CIRCLED_NUMS[i] || (i + 1) + '번'})
+        </option>
+      `).join('');
+    }
+
+    function addDynamicOption() {
+      if (editingOptionsBuffer.length >= 10) {
+        showToast('보기는 최대 10개까지 추가할 수 있습니다.');
+        return;
+      }
+      syncBufferFromInputs();
+      const currentAns = Number(document.getElementById('edit-answer')?.value || 0);
+      editingOptionsBuffer.push('');
+      renderDynamicOptionsUI(currentAns);
+    }
+
+    function removeDynamicOption(removeIdx) {
+      if (editingOptionsBuffer.length <= 4) {
+        showToast('최소 4개의 보기는 유지해야 합니다.');
+        return;
+      }
+      syncBufferFromInputs();
+      let currentAns = Number(document.getElementById('edit-answer')?.value || 0);
+      editingOptionsBuffer.splice(removeIdx, 1);
+      if (currentAns === removeIdx) {
+        currentAns = 0;
+      } else if (currentAns > removeIdx) {
+        currentAns -= 1;
+      }
+      renderDynamicOptionsUI(currentAns);
+    }
+
+    function saveQuestionForm(index) {
+      const selectVal = document.getElementById('edit-chapter-select').value;
+      const customVal = document.getElementById('edit-chapter').value.trim();
+      const chapter = (selectVal === '__custom__' ? customVal : selectVal) || 'ch1';
+      const part = document.getElementById('edit-part').value.trim();
+      const question = document.getElementById('edit-question').value.trim();
+
+      syncBufferFromInputs();
+      const options = editingOptionsBuffer.map(opt => opt.trim());
+      const answer = Number(document.getElementById('edit-answer').value);
+      const why = document.getElementById('edit-why').value.trim();
+      const wrong = document.getElementById('edit-wrong').value.trim();
+
+      if (!question || options.length < 4 || options.some(opt => !opt)) {
+        alert(`문제 본문과 ${options.length}개의 보기를 모두 입력해 주세요.`);
+        return;
+      }
+
+      const newObj = { chapter, part, question, options, answer, why, wrong };
+
+      if (index === -1) {
+        QUIZ_CONFIG.questions.push(newObj);
+        showToast('새 문제가 추가되었습니다.');
+      } else {
+        QUIZ_CONFIG.questions[index] = newObj;
+        delete state.answers[index + 1];
+        delete state.drafts[index + 1];
+        showToast(`Q${index + 1} 문제가 수정되었습니다.`);
+      }
+
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      saveState();
+      renderAll();
+      renderCurrentEditorView();
+    }
+
+    function deleteQuestionItem(index) {
+      if (!confirm(`Q${index + 1} 문제를 정말 삭제하시겠습니까?`)) return;
+
+      QUIZ_CONFIG.questions.splice(index, 1);
+
+      const updatedAnswers = {};
+      Object.entries(state.answers).forEach(([key, val]) => {
+        const numKey = Number(key);
+        if (numKey < index + 1) updatedAnswers[numKey] = val;
+        else if (numKey > index + 1) updatedAnswers[numKey - 1] = val;
+      });
+      state.answers = updatedAnswers;
+      state.drafts = {};
+      selectedEditorIndices.clear();
+
+      saveConfigToStorage();
+      syncQuestionsFromConfig();
+      saveState();
+      renderAll();
+      renderCurrentEditorView();
+      showToast('문제가 삭제되었습니다.');
+    }
+
+    function downloadUpdatedHtml() {
+      const clonedDoc = document.documentElement.cloneNode(true);
+
+      // 1) 브라우저 탭 제목 반영
+      const titleEl = clonedDoc.querySelector('title');
+      if (titleEl) {
+        titleEl.textContent = `${QUIZ_CONFIG.subjectTitle} · ${QUIZ_CONFIG.subTitle}`;
+      }
+
+      // 2) 다운로드된 HTML에서는 관리자 메뉴를 숨기고 자물쇠를 초기 투명 잠금 상태로 복원
+      const clonedMenuGroup = clonedDoc.querySelector('#admin-menu-group');
+      if (clonedMenuGroup) {
+        clonedMenuGroup.classList.add('hidden');
+        clonedMenuGroup.classList.remove('flex');
+      }
+      const clonedLockBtn = clonedDoc.querySelector('#admin-lock-btn');
+      if (clonedLockBtn) {
+        clonedLockBtn.textContent = '🔒';
+        clonedLockBtn.classList.remove(
+          'revealed',
+          'unlocked',
+          'bg-slate-200/80',
+          'dark:bg-white/15',
+          'border',
+          'border-slate-300/80',
+          'dark:border-white/15'
+        );
+      }
+
+      // 3) 모든 모달 및 토스트 숨김 처리 + 동적 렌더링 영역 비우기
+      ['#editor-modal', '#reset-modal', '#import-modal', '#guide-modal', '#toast'].forEach(sel => {
+        const el = clonedDoc.querySelector(sel);
+        if (el) el.classList.add('hidden');
+      });
+      ['#question-navigator', '#question-container', '#editor-body', '#chapter-select'].forEach(sel => {
+        const el = clonedDoc.querySelector(sel);
+        if (el) el.innerHTML = '';
+      });
+
+      // 4) 최신 QUIZ_CONFIG(과목명, 단원, 문제 배열)를 내보내기 파일의 스크립트에 주입
+      const mainScript = clonedDoc.querySelector('#quiz-main-script');
+      if (mainScript) {
+        const serializedConfig = JSON.stringify(QUIZ_CONFIG, null, 2)
+          .split('\n')
+          .map((line, idx) => (idx === 0 ? line : '    ' + line))
+          .join('\n');
+
+        const replacementBlock =
+          `// [USER_CONFIG_START]\n    let QUIZ_CONFIG = ${serializedConfig};\n    // [USER_CONFIG_END]`;
+
+        mainScript.textContent = mainScript.textContent.replace(
+          /\/\/ \[USER_CONFIG_START\][\s\S]*?\/\/ \[USER_CONFIG_END\]/,
+          () => replacementBlock
+        );
+      }
+
+      const finalHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+      const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `${QUIZ_CONFIG.subjectTitle || '문제지'}_${dateStamp}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('현재 과목명과 단원·문제 순서가 반영된 새 HTML 파일이 다운로드되었습니다.');
+    }
+    
+    function copyBackupJson() {
+      const jsonStr = JSON.stringify(QUIZ_CONFIG.questions, null, 2);
+      copyTextWithFeedback(jsonStr, '전체 문제 JSON 데이터가 클립보드에 복사되었습니다.');
+    }
+
+    function fallbackCopyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg || '클립보드에 복사되었습니다.');
+    }
+
+    function downloadBackupJson() {
+      const jsonStr = JSON.stringify(QUIZ_CONFIG.questions, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `${QUIZ_CONFIG.storageId}_backup_${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일이 다운로드되었습니다.');
+    }
+
+    // =========================================================================
+    // 3. 필터링 & 네비게이션 유틸리티
+    // =========================================================================
+    function getFilteredQuestions() {
+      return QUESTIONS.filter(q => {
+        if (state.chapter !== 'all' && q.chapterId !== state.chapter) return false;
+        const rec = state.answers[q.id];
+        if (state.filter === 'wrong') return rec && rec.submitted && !rec.isCorrect;
+        if (state.filter === 'unanswered') return !rec || !rec.submitted;
+        return true;
+      });
+    }
+
+    function setFilter(filterType) {
+      state.filter = filterType;
+      renderAll();
+    }
+
+    function setChapterFilter(chapterId) {
+      state.chapter = chapterId;
+      const filtered = getFilteredQuestions();
+      if (filtered.length > 0 && !filtered.some(q => q.id === state.currentId)) {
+        state.currentId = filtered[0].id;
+        saveState();
+      }
+      renderAll();
+    }
+
+    function selectQuestion(id) {
+      state.currentId = id;
+      saveState();
+      renderAll();
+      toggleMobileSidebar(false);
+      document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateQuestion(delta) {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      const idx = list.findIndex(q => q.id === state.currentId);
+      if (idx === -1) {
+        selectQuestion(list[0].id);
+        return;
+      }
+      const nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < list.length) {
+        selectQuestion(list[nextIdx].id);
+      }
+    }
+
+    function goToNextWrong() {
+      const wrongIds = QUESTIONS.filter(q => {
+        const r = state.answers[q.id];
+        return r && r.submitted && !r.isCorrect;
+      }).map(q => q.id);
+
+      if (wrongIds.length === 0) {
+        showToast('현재 기록된 오답이 없습니다!');
+        return;
+      }
+      const nextWrong = wrongIds.find(id => id > state.currentId) || wrongIds[0];
+      const targetQ = QUESTIONS.find(q => q.id === nextWrong);
+      if (state.chapter !== 'all' && targetQ.chapterId !== state.chapter) {
+        state.chapter = 'all';
+        document.getElementById('chapter-select').value = 'all';
+      }
+      if (state.filter === 'unanswered') {
+        state.filter = 'all';
+      }
+      selectQuestion(nextWrong);
+    }
+
+    function toggleMobileSidebar(force) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      const shouldOpen = typeof force === 'boolean' ? force : !isOpen;
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 4. 초기화 모달
+    // =========================================================================
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      try {
+        localStorage.removeItem(SAVED_CONFIG_KEY);
+        localStorage.removeItem(SIDEBAR_WIDTH_KEY);
+      } catch (e) {}
+
+      // 메인 화면 좌우 경계선(사이드바 너비)을 초기 기본값(320px)으로 즉시 복원
+      const sidebarEl = document.getElementById('sidebar');
+      if (sidebarEl) {
+        sidebarEl.style.width = '320px';
+      }
+
+      QUIZ_CONFIG = JSON.parse(JSON.stringify(INITIAL_DEFAULT_CONFIG));
+      state.answers = {};
+      state.drafts = {};
+      state.currentId = 1;
+      state.filter = 'all';
+      state.chapter = 'all';
+      selectedEditorIndices.clear();
+      selectedChapterIds.clear();
+
+      syncQuestionsFromConfig();
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('모든 풀이 기록과 화면 경계선이 초기화되고 기본 문제 세트로 복원되었습니다.');
+    }
+
+    // =========================================================================
+    // 5. 선택 및 채점 로직
+    // =========================================================================
+    function updateSingleDraft(qId, optNum) {
+      if (state.answers[qId]?.submitted) return;
+      state.drafts[qId] = optNum;
+      renderQuestionCard();
+    }
+
+    function submitAnswer(qId) {
+      const q = QUESTIONS.find(item => item.id === qId);
+      if (!q) return;
+
+      const draft = state.drafts[q.id];
+      if (!draft) {
+        showToast('보기를 하나 선택해 주세요.');
+        return;
+      }
+
+      const isCorrect = Number(draft) === q.answer;
+      state.answers[qId] = {
+        submitted: true,
+        isCorrect,
+        value: Number(draft)
+      };
+      saveState();
+      renderAll();
+    }
+
+    function retryQuestion(qId) {
+      delete state.answers[qId];
+      delete state.drafts[qId];
+      saveState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. UI 렌더링
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderStatsAndFilters() {
+      const total = QUESTIONS.length;
+      let correct = 0;
+      let wrong = 0;
+
+      QUESTIONS.forEach(q => {
+        const rec = state.answers[q.id];
+        if (rec && rec.submitted) {
+          if (rec.isCorrect) correct++;
+          else wrong++;
+        }
+      });
+
+      const solved = correct + wrong;
+      const remaining = total - solved;
+      const accuracy = solved > 0 ? Math.round((correct / solved) * 100) : 0;
+      const progressPct = total > 0 ? (solved / total) * 100 : 0;
+
+      document.getElementById('header-progress-text').textContent = `${solved} / ${total}`;
+      document.getElementById('header-progress-bar').style.width = `${progressPct}%`;
+      document.getElementById('header-accuracy-badge').textContent = `정답률 ${accuracy}%`;
+
+      document.getElementById('stat-correct').textContent = correct;
+      document.getElementById('stat-wrong').textContent = wrong;
+      document.getElementById('stat-remaining').textContent = remaining;
+
+      const wrongTabBadge = document.getElementById('wrong-tab-count');
+      if (wrong > 0) {
+        wrongTabBadge.textContent = wrong;
+        wrongTabBadge.classList.remove('hidden');
+      } else {
+        wrongTabBadge.classList.add('hidden');
+      }
+
+      ['all', 'wrong', 'unanswered'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (state.filter === f) {
+          btn.className = 'py-1.5 rounded-md transition-all text-center flex items-center justify-center gap-1 bg-white dark:bg-[#3a3a3c] text-slate-900 dark:text-white shadow-sm font-semibold';
+        } else {
+          btn.className = 'py-1.5 rounded-md transition-all text-center flex items-center justify-center gap-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        }
+      });
+
+      document.getElementById('btn-next-wrong').disabled = wrong === 0;
+    }
+
+    function renderNavigator() {
+      const container = document.getElementById('question-navigator');
+      const list = getFilteredQuestions();
+
+      if (list.length === 0) {
+        let emptyMsg = '표시할 문제가 없습니다.';
+        if (state.filter === 'wrong') emptyMsg = '현재 조건에 오답이 없습니다 🎉';
+        if (state.filter === 'unanswered') emptyMsg = '모든 문제를 다 풀었습니다 👏';
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 dark:text-slate-500">
+            <div class="text-3xl mb-2">${state.filter === 'wrong' ? '✨' : '✅'}</div>
+            <p class="text-xs font-medium">${emptyMsg}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const groups = {};
+      list.forEach(q => {
+        if (!groups[q.chapterTitle]) groups[q.chapterTitle] = [];
+        groups[q.chapterTitle].push(q);
+      });
+
+      let html = '';
+      Object.entries(groups).forEach(([chTitle, qs]) => {
+        html += `
+          <div class="mb-4">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2 px-1 flex items-center justify-between">
+              <span class="truncate">${escapeHtml(chTitle)}</span>
+              <span class="text-[10px] opacity-75">${qs.length}</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+        `;
+
+        qs.forEach(q => {
+          const rec = state.answers[q.id];
+          const isCurrent = q.id === state.currentId;
+          let btnCls = '';
+          let badgeHtml = '';
+
+          if (rec && rec.submitted) {
+            if (rec.isCorrect) {
+              btnCls = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25';
+              badgeHtml = `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center font-bold shadow-xs">✓</span>`;
+            } else {
+              btnCls = 'bg-rose-500 text-white border-rose-600 shadow-sm hover:bg-rose-600 font-bold';
+              badgeHtml = `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-red-700 text-white text-[9px] flex items-center justify-center font-bold ring-1 ring-white dark:ring-[#242426]">✕</span>`;
+            }
+          } else {
+            btnCls = 'bg-white/80 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10';
+          }
+
+          const focusRing = isCurrent ? 'ring-2 ring-blue-500 ring-offset-1 ring-offset-slate-50 dark:ring-offset-[#242426] z-10 scale-[1.04]' : '';
+
+          html += `
+            <button onclick="selectQuestion(${q.id})" class="relative h-9 rounded-lg border text-xs font-medium transition-all flex items-center justify-center ${btnCls} ${focusRing}" title="${escapeHtml(q.part)}">
+              ${q.id}
+              ${badgeHtml}
+            </button>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderQuestionCard() {
+      const container = document.getElementById('question-container');
+      if (QUESTIONS.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-slate-500">등록된 문제가 없습니다. 상단의 [파일 불러오기] 또는 [문제 편집]에서 문제를 추가해 주세요.</div>`;
+        document.getElementById('btn-prev').disabled = true;
+        document.getElementById('btn-next').disabled = true;
+        return;
+      }
+
+      const q = QUESTIONS.find(item => item.id === state.currentId) || QUESTIONS[0];
+      const rec = state.answers[q.id];
+      const isSubmitted = Boolean(rec && rec.submitted);
+      const userVal = isSubmitted ? rec.value : state.drafts[q.id];
+
+      const filteredList = getFilteredQuestions();
+      const curIdx = filteredList.findIndex(item => item.id === q.id);
+      document.getElementById('btn-prev').disabled = curIdx <= 0;
+      document.getElementById('btn-next').disabled = curIdx === -1 || curIdx >= filteredList.length - 1;
+
+      let inputHtml = `<div class="space-y-2.5">`;
+      q.options.forEach((opt, idx) => {
+        const optNum = idx + 1;
+        const isSelected = Number(userVal) === optNum;
+        const isRightOption = q.answer === optNum;
+
+        let cardCls = 'bg-white dark:bg-[#242426] border-slate-200/90 dark:border-white/10 hover:border-blue-400 dark:hover:border-blue-500/70 hover:bg-blue-50/40 dark:hover:bg-blue-500/10';
+        let circleCls = 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300';
+
+        if (!isSubmitted && isSelected) {
+          cardCls = 'bg-blue-50 dark:bg-blue-500/15 border-blue-500 ring-1 ring-blue-500/40';
+          circleCls = 'bg-blue-500 text-white';
+        } else if (isSubmitted) {
+          if (isRightOption) {
+            cardCls = 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 ring-1 ring-emerald-500/30';
+            circleCls = 'bg-emerald-500 text-white';
+          } else if (isSelected && !isRightOption) {
+            cardCls = 'bg-rose-50 dark:bg-rose-500/15 border-rose-500 ring-1 ring-rose-500/30';
+            circleCls = 'bg-rose-500 text-white';
+          } else {
+            cardCls = 'bg-white/60 dark:bg-[#242426]/60 border-slate-200/60 dark:border-white/5 opacity-65';
+          }
+        }
+
+        inputHtml += `
+          <button type="button" onclick="updateSingleDraft(${q.id}, ${optNum})" ${isSubmitted ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-xl border transition-all flex items-start gap-3 ${cardCls} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}">
+            <span class="w-6 h-6 shrink-0 rounded-full text-xs font-bold flex items-center justify-center mt-0.5 transition-colors ${circleCls}">
+              ${optNum}
+            </span>
+            <span class="text-sm sm:text-[15px] text-slate-800 dark:text-slate-100 leading-snug flex-1">${escapeHtml(opt)}</span>
+            ${isSubmitted && isRightOption ? '<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">정답 ✓</span>' : ''}
+            ${isSubmitted && isSelected && !isRightOption ? '<span class="text-xs font-bold text-rose-600 dark:text-rose-400 shrink-0 mt-0.5">선택 ✕</span>' : ''}
+          </button>
+        `;
+      });
+      inputHtml += `</div>`;
+
+      let feedbackHtml = '';
+      if (isSubmitted) {
+        const correctAnswerText = `${CIRCLED_NUMS[q.answer - 1] || q.answer + '.'} ${q.options[q.answer - 1]}`;
+        feedbackHtml = `
+          <div class="animate-fade-in rounded-2xl p-5 border ${
+            rec.isCorrect
+              ? 'bg-emerald-50/90 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30'
+              : 'bg-rose-50/90 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+                  rec.isCorrect
+                    ? 'bg-emerald-500 text-white'
+                    : 'bg-rose-500 text-white'
+                }">
+                  ${rec.isCorrect ? '✓ 정답입니다' : '✕ 오답입니다'}
+                </span>
+                ${!rec.isCorrect ? '<span class="text-xs font-medium text-rose-600 dark:text-rose-400">좌측 문제 목록에 오답으로 표시되었습니다</span>' : ''}
+              </div>
+              <button onclick="retryQuestion(${q.id})" class="px-3 py-1 rounded-lg bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 border border-slate-200/80 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+                다시 풀기
+              </button>
+            </div>
+
+            <div class="mb-3.5 p-3 rounded-xl bg-white/80 dark:bg-black/25 border border-slate-200/60 dark:border-white/10">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">정답</div>
+              <div class="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white">${escapeHtml(correctAnswerText)}</div>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">정답 이유</div>
+                <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(q.why)}</p>
+              </div>
+              ${q.wrong ? `
+              <div class="pt-2.5 border-t border-slate-200/70 dark:border-white/10">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-1">오답 풀이</div>
+                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(q.wrong)}</p>
+              </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const dynamicBadgeText = `${q.options.length}지선다 ${QUIZ_CONFIG.questionTypeBadge}`;
+
+      container.innerHTML = `
+        <div class="rounded-2xl bg-white dark:bg-[#222224] shadow-card dark:shadow-card-dark border border-slate-200/80 dark:border-white/10 p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-white/10">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200">
+                Q${q.id}
+              </span>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(q.part)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">
+              ${escapeHtml(dynamicBadgeText)}
+            </span>
+          </div>
+
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed whitespace-pre-line">
+            ${escapeHtml(q.question)}
+          </h2>
+
+          ${inputHtml}
+
+          ${!isSubmitted ? `
+            <div class="pt-2 flex justify-end">
+              <button onclick="submitAnswer(${q.id})" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                <span>정답 확인</span>
+                <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] bg-white/20 rounded font-mono">Enter</kbd>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+
+        ${feedbackHtml}
+      `;
+    }
+
+    function renderAll() {
+      renderStatsAndFilters();
+      renderNavigator();
+      renderQuestionCard();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modalIds = ['#editor-modal', '#reset-modal', '#import-modal', '#guide-modal'];
+      const isAnyModalOpen = modalIds.some(sel => !document.querySelector(sel).classList.contains('hidden'));
+      if (isAnyModalOpen) return;
+
+      const tag = document.activeElement?.tagName;
+      const isInputFocused = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (isInputFocused) return;
+
+      const q = QUESTIONS.find(item => item.id === state.currentId);
+      const isSubmitted = q && Boolean(state.answers[q.id]?.submitted);
+
+      if (q && !isSubmitted && ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].includes(e.key)) {
+        const num = e.key === '0' ? 10 : Number(e.key);
+        if (num <= q.options.length) {
+          updateSingleDraft(q.id, num);
+        }
+      } else if (e.key === 'Enter' && q && !isSubmitted) {
+        e.preventDefault();
+        submitAnswer(q.id);
+      } else if (e.key === 'ArrowRight') {
+        navigateQuestion(1);
+      } else if (e.key === 'ArrowLeft') {
+        navigateQuestion(-1);
+      }
+    });
+
+    window.onload = () => {
+      loadSavedConfig();
+      syncQuestionsFromConfig();
+      loadState();
+      initSidebarResizer();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
