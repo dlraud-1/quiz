@@ -154,13 +154,15 @@
       background-color: #3b82f6;
       height: 56px;
     }
-    /* 오른쪽 상단 투명 자물쇠 2단계 잠금 해제 버튼 */
+    /* 과목명 우측 1.5초 꾹 누르기 투명 자물쇠 2단계 잠금 해제 버튼 */
     #admin-lock-btn {
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       opacity: 0;
       cursor: default;
-      transition: opacity 0.2s ease, background-color 0.15s ease, transform 0.15s ease;
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+      transition: opacity 0.22s ease, background-color 0.15s ease, transform 0.15s ease;
     }
     #admin-lock-btn.revealed,
     #admin-lock-btn.unlocked {
@@ -176,8 +178,9 @@
 
     <!-- 상단 macOS 타이틀바 -->
     <header class="macos-titlebar h-13 min-h-[52px] px-4 sm:px-5 flex items-center justify-between bg-white/75 dark:bg-[#2c2c2e]/80 border-b border-slate-200/80 dark:border-white/10 z-20 gap-2">
-      <!-- 좌측: 트래픽 라이트 버튼 & 모바일 사이드바 토글 -->
-      <div class="flex items-center gap-3 min-w-0">
+      
+      <!-- 1) 좌측 영역: 트래픽 라이트 + 과목명 -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
         <div class="hidden sm:flex items-center gap-2 group shrink-0">
           <span class="w-3 h-3 rounded-full bg-[#ff5f56] border border-[#e0443e] shadow-inner"></span>
           <span class="w-3 h-3 rounded-full bg-[#ffbd2e] border border-[#dea123] shadow-inner"></span>
@@ -188,6 +191,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
         </button>
+
         <div class="flex items-center gap-2 min-w-0">
           <div id="ui-app-icon" class="w-6 h-6 shrink-0 rounded-md bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
             📝
@@ -200,69 +204,106 @@
         </div>
       </div>
 
-      <!-- 중앙: 진행률 및 정답률 배지 -->
-      <div class="hidden xl:flex items-center gap-3 shrink-0">
-        <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100/90 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs font-medium">
-          <span class="text-slate-500 dark:text-slate-400">진행률</span>
-          <span id="header-progress-text" class="font-semibold text-slate-800 dark:text-slate-100">0 / 0</span>
-          <div class="w-20 h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+      <!-- 2) 정중앙 영역: 알약(Pill) 형태의 진행률 & 정답률 배지 -->
+      <div class="hidden sm:flex items-center justify-center gap-2.5 shrink-0">
+        <!-- 진행률 배지 -->
+        <div class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-100/95 dark:bg-white/[0.06] border border-slate-200/90 dark:border-white/10 text-xs shadow-2xs">
+          <span class="text-slate-500 dark:text-slate-400 font-medium">진행률</span>
+          <span id="header-progress-text" class="font-bold text-slate-800 dark:text-slate-100 tabular-nums">0 / 0</span>
+          <div class="w-20 h-1.5 bg-slate-200/90 dark:bg-white/15 rounded-full overflow-hidden">
             <div id="header-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
-        <div id="header-accuracy-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-xs font-semibold">
+
+        <!-- 정답률 배지 -->
+        <div id="header-accuracy-badge" class="px-3.5 py-1.5 rounded-full bg-emerald-50/95 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-500/30 text-xs font-bold tabular-nums shadow-2xs">
           정답률 0%
         </div>
       </div>
 
-      <!-- 우측: 다크모드 토글, 사용 설명서, 문제 편집, 파일 불러오기, 초기화 버튼 -->
-      <!-- 우측: 다크모드 토글, 숨겨진 관리 메뉴 그룹, 초기화 버튼, 투명 자물쇠 히트 영역 -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-100/80 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/15 border border-slate-200/70 dark:border-white/10 text-xs font-medium flex items-center gap-1.5 transition" title="라이트/다크 모드 전환">
+      <!-- 3) 우측 영역: 다크모드 토글 + 초기화 + [투명 자물쇠] + [둥근 사각형 햄버거(≡) 드롭다운 메뉴] -->
+      <div class="flex items-center justify-end gap-1.5 sm:gap-2 flex-1 min-w-0">
+        <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-100/80 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/15 border border-slate-200/70 dark:border-white/10 text-xs font-medium flex items-center gap-1.5 transition shrink-0" title="라이트/다크 모드 전환">
           <span id="theme-icon">🌙</span>
           <span class="hidden md:inline" id="theme-label">다크</span>
         </button>
 
-        <!-- 잠금 해제 전까지 완전히 숨겨지는 관리 메뉴 버튼 묶음 -->
-        <div id="admin-menu-group" class="hidden items-center gap-1.5 sm:gap-2">
-          <!-- 사용 설명서 버튼 -->
-          <button onclick="openGuideModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-xs font-medium transition flex items-center gap-1" title="파일 양식 및 AI 변환 가이드">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-            </svg>
-            <span class="hidden sm:inline">사용 설명서</span>
-          </button>
-
-          <!-- 문제 편집 버튼 -->
-          <button onclick="openEditorModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-xs font-medium transition flex items-center gap-1" title="과목명 수정, 간단히 보기 및 문제/단원 편집">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-            </svg>
-            <span class="hidden sm:inline">문제 편집</span>
-          </button>
-
-          <!-- 파일 불러오기 버튼 -->
-          <input type="file" id="quiz-file-input" accept=".md,.txt" class="hidden" onchange="handleFileUpload(event)" />
-          <button onclick="openImportModal()" class="px-2.5 py-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-xs font-medium transition flex items-center gap-1" title="파일(.md, .txt) 선택 또는 텍스트 직접 붙여넣기">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-            </svg>
-            <span class="hidden sm:inline">파일 불러오기</span>
-          </button>
-        </div>
-
-        <!-- 초기화 버튼 -->
-        <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-medium transition flex items-center gap-1" title="모든 풀이 기록 및 커스텀 문제 초기화">
+        <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-medium transition flex items-center gap-1 shrink-0" title="모든 풀이 기록 및 커스텀 문제 초기화">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
           <span>초기화</span>
         </button>
 
-        <!-- 오른쪽 상단 투명 자물쇠 2단계 잠금 해제 버튼 (초기 opacity: 0, 36x36px) -->
-        <button id="admin-lock-btn" type="button" onclick="handleAdminLockClick()" aria-label="관리자 잠금 제어" class="rounded-lg flex items-center justify-center text-base select-none shrink-0">
+        <!-- [초기화] 버튼 바로 오른쪽 투명 자물쇠 버튼 (1.5초 꾹 누르면 🔒 표시 -> 클릭 후 비밀번호 인증 시 🔓 전환) -->
+        <button id="admin-lock-btn"
+                type="button"
+                onmousedown="startAdminLockPress(event)"
+                onmouseup="cancelAdminLockPress()"
+                onmouseleave="cancelAdminLockPress()"
+                ontouchstart="startAdminLockPress(event)"
+                ontouchend="cancelAdminLockPress()"
+                ontouchcancel="cancelAdminLockPress()"
+                onclick="handleAdminLockClick()"
+                aria-label="관리자 잠금 제어"
+                class="rounded-lg flex items-center justify-center text-sm select-none shrink-0">
           🔒
         </button>
+
+        <!-- 잠금 해제(🔓) 시 오른쪽에 나타나는 둥근 사각형 햄버거(≡) 버튼 및 드롭다운 메뉴 -->
+        <div id="admin-hamburger-wrap" class="hidden relative shrink-0 animate-fade-in">
+          <button id="admin-hamburger-btn"
+                  type="button"
+                  onclick="toggleAdminDropdown(event)"
+                  aria-label="관리자 메뉴 열기"
+                  title="관리자 기능 메뉴"
+                  class="w-9 h-9 rounded-[10px] bg-slate-800 hover:bg-slate-700 dark:bg-[#363639] dark:hover:bg-[#444448] text-slate-100 border border-slate-700/80 dark:border-white/15 shadow-sm flex items-center justify-center transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
+
+          <!-- 숨겨진 파일 input -->
+          <input type="file" id="quiz-file-input" accept=".md,.txt" class="hidden" onchange="handleFileUpload(event)" />
+
+          <!-- 햄버거 아이콘 클릭 시 아래로 펼쳐지는 드롭다운(팝오버) 메뉴창 -->
+          <div id="admin-dropdown-menu"
+               onclick="event.stopPropagation()"
+               class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white/95 dark:bg-[#2c2c2e]/95 backdrop-blur-xl border border-slate-200/90 dark:border-white/15 shadow-2xl py-1.5 z-50 animate-fade-in">
+            
+            <button type="button"
+                    onclick="closeAdminDropdown(); openGuideModal();"
+                    class="w-full px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-300 flex items-center gap-2.5 transition">
+              <span class="w-5 h-5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center text-xs">📖</span>
+              <span>사용 설명서</span>
+            </button>
+
+            <button type="button"
+                    onclick="closeAdminDropdown(); openEditorModal();"
+                    class="w-full px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300 flex items-center gap-2.5 transition">
+              <span class="w-5 h-5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-xs">🛠️</span>
+              <span>문제 편집</span>
+            </button>
+
+            <button type="button"
+                    onclick="closeAdminDropdown(); openImportModal();"
+                    class="w-full px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-300 flex items-center gap-2.5 transition">
+              <span class="w-5 h-5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-300 flex items-center justify-center text-xs">📥</span>
+              <span>파일 불러오기</span>
+            </button>
+
+            <div class="my-1 border-t border-slate-200/70 dark:border-white/10"></div>
+
+            <button type="button"
+                    onclick="closeAdminDropdown(); downloadUpdatedHtml();"
+                    class="w-full px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 flex items-center gap-2.5 transition">
+              <span class="w-5 h-5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-xs">📄</span>
+              <span>HTML 내보내기</span>
+            </button>
+          </div>
+        </div>
       </div>
+
     </header>
 
     <!-- 메인 본문 영역 (좌측 사이드바 + 스플릿 리사이저 + 우측 문제 영역) -->
@@ -283,7 +324,7 @@
               <span>오답</span>
               <span id="wrong-tab-count" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold hidden">0</span>
             </button>
-            <button id="filter-unanswered" onclick="setFilter('unanswered')" class="py-1.5 rounded-md transition-all text-center">안 푼</button>
+            <button id="filter-unanswered" onclick="setFilter('unanswered')" class="py-1.5 rounded-md transition-all text-center">안 품</button>
           </div>
 
           <!-- 단원별 필터 드롭다운 -->
@@ -517,7 +558,8 @@
     <div class="w-full max-w-4xl h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#1e1e20] border border-slate-200/80 dark:border-white/15 shadow-2xl overflow-hidden animate-fade-in">
       <!-- 모달 헤더 -->
       <div class="pl-5 pr-4 sm:pl-8 sm:pr-6 py-3.5 bg-slate-50/90 dark:bg-[#2a2a2d] border-b border-slate-200/80 dark:border-white/10 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- 제목 줄 + 오른쪽 맨 위 닫기(✕) 버튼 -->
+        <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-lg">🛠️</span>
             <div>
@@ -525,23 +567,10 @@
               <p class="text-[11px] text-slate-500 dark:text-slate-400">총 <span id="editor-total-count" class="font-bold text-blue-600 dark:text-blue-400">0</span>문항 등록됨 · 꾹 눌러서 순서/단원 이동 가능</p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button onclick="openQuestionForm(-1)" class="px-3 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1">
-              <span>+ 새 문제 추가</span>
-            </button>
-            <button onclick="downloadUpdatedHtml()" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1" title="현재 문제가 반영된 새 .html 파일로 저장">
-              <span>📄 수정된 HTML 파일 다운로드</span>
-            </button>
-            <button onclick="copyBackupJson()" class="px-2.5 py-1.5 rounded-lg bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300/80 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-xs font-medium transition" title="JSON 배열 클립보드 복사">
-              📋 JSON 복사
-            </button>
-            <button onclick="downloadBackupJson()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-xs font-medium transition" title=".json 파일로 다운로드">
-              💾 JSON 저장
-            </button>
-            <button onclick="closeEditorModal()" class="p-1.5 rounded-lg hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition" title="닫기">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
+
+          <button onclick="closeEditorModal()" class="p-1.5 -mt-1 -mr-1 rounded-lg hover:bg-slate-200/80 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition shrink-0" title="닫기">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
         </div>
 
         <!-- 과목명(제목) 수정 바 & [간단히 보기] 모드 전환 버튼 -->
@@ -553,9 +582,8 @@
           <button onclick="updateSubjectTitle()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-semibold transition shrink-0">
             과목명 변경
           </button>
-          <!-- [추가 기능 1] 기존 '일괄 수정' 버튼 명칭을 '간단히 보기'로 변경 및 모드 전환 -->
-          <button type="button" onclick="toggleCompactViewMode()" id="btn-toggle-compact-view" class="px-3.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold transition shrink-0 flex items-center justify-center gap-1.5">
-            <span>🧩 간단히 보기</span>
+          <button type="button" onclick="toggleCompactViewMode()" id="btn-toggle-compact-view" class="px-3.5 py-1.5 rounded-lg bg-amber-500 text-white shadow-sm text-xs font-semibold transition shrink-0 flex items-center justify-center gap-1.5">
+            <span>📋 상세 목록 보기</span>
           </button>
         </div>
       </div>
@@ -574,33 +602,108 @@
   <script id="quiz-main-script">
     // 관리자 메뉴 잠금 해제 비밀번호 (원하는 비밀번호로 변경 가능)
     const ADMIN_PASSWORD = "1234";
-    let adminLockStage = "hidden"; // 'hidden'(완전 투명) -> 'revealed'(🔒 표시) -> 'unlocked'(🔓 메뉴 열림)
+    let adminLockStage = "hidden"; // 'hidden'(완전 투명) -> 'revealed'(1.5초 꾹 누름 후 🔒 표시) -> 'unlocked'(🔓 + 햄버거 버튼 표시)
+    let adminLockPressTimer = null;
+    let adminJustRevealed = false;
+
+    function toggleAdminDropdown(e) {
+      if (e) e.stopPropagation();
+      const dropdown = document.getElementById('admin-dropdown-menu');
+      if (!dropdown) return;
+      dropdown.classList.toggle('hidden');
+    }
+
+    function closeAdminDropdown() {
+      const dropdown = document.getElementById('admin-dropdown-menu');
+      if (dropdown) {
+        dropdown.classList.add('hidden');
+      }
+    }
+
+    // 드롭다운 바깥 영역 클릭 시 자동으로 닫힘
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('admin-hamburger-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        closeAdminDropdown();
+      }
+    });
+
+    function startAdminLockPress(e) {
+      if (adminLockStage !== 'hidden') return;
+      if (e.type === 'mousedown' && e.button !== 0) return;
+
+      clearTimeout(adminLockPressTimer);
+      adminLockPressTimer = setTimeout(() => {
+        adminLockStage = 'revealed';
+        adminJustRevealed = true;
+        const lockBtn = document.getElementById('admin-lock-btn');
+        if (lockBtn) {
+          lockBtn.textContent = '🔒';
+          lockBtn.classList.add(
+            'revealed',
+            'bg-slate-200/85',
+            'dark:bg-white/15',
+            'border',
+            'border-slate-300/80',
+            'dark:border-white/15'
+          );
+        }
+        if (navigator.vibrate) navigator.vibrate(25);
+      }, 500);
+    }
+
+    function cancelAdminLockPress() {
+      if (adminLockPressTimer) {
+        clearTimeout(adminLockPressTimer);
+        adminLockPressTimer = null;
+      }
+    }
+
+    function resetAdminLockState() {
+      cancelAdminLockPress();
+      closeAdminDropdown();
+      adminLockStage = 'hidden';
+      adminJustRevealed = false;
+      const lockBtn = document.getElementById('admin-lock-btn');
+      const hamburgerWrap = document.getElementById('admin-hamburger-wrap');
+      if (lockBtn) {
+        lockBtn.textContent = '🔒';
+        lockBtn.classList.remove(
+          'revealed',
+          'unlocked',
+          'bg-slate-200/85',
+          'dark:bg-white/15',
+          'border',
+          'border-slate-300/80',
+          'dark:border-white/15'
+        );
+      }
+      if (hamburgerWrap) {
+        hamburgerWrap.classList.add('hidden');
+      }
+    }
 
     function handleAdminLockClick() {
-      const lockBtn = document.getElementById('admin-lock-btn');
-      const menuGroup = document.getElementById('admin-menu-group');
-      if (!lockBtn || !menuGroup) return;
-
-      // 1단계 클릭: 완전 투명 상태 -> 잠긴 자물쇠(🔒)만 드러내기
-      if (adminLockStage === 'hidden') {
-        adminLockStage = 'revealed';
-        lockBtn.textContent = '🔒';
-        lockBtn.classList.add('revealed', 'bg-slate-200/80', 'dark:bg-white/15', 'border', 'border-slate-300/80', 'dark:border-white/15');
+      if (adminJustRevealed) {
+        adminJustRevealed = false;
         return;
       }
 
-      // 2단계 클릭: 잠긴 자물쇠(🔒) 클릭 -> 비밀번호 확인 후 메뉴 표시 & 열린 자물쇠(🔓) 전환
+      const lockBtn = document.getElementById('admin-lock-btn');
+      const hamburgerWrap = document.getElementById('admin-hamburger-wrap');
+      if (!lockBtn || !hamburgerWrap) return;
+
+      // 2단계 클릭: 잠긴 자물쇠(🔒) 클릭 -> 비밀번호 확인 후 열린 자물쇠(🔓) & 햄버거(≡) 버튼 표시
       if (adminLockStage === 'revealed') {
-        const inputPwd = prompt('관리자 비밀번호를 입력하세요:');
-        if (inputPwd === null) return; // 취소 시 현재 상태 유지
+        const inputPwd = prompt('비밀번호를 입력하세요:');
+        if (inputPwd === null) return;
 
         if (inputPwd === ADMIN_PASSWORD) {
           adminLockStage = 'unlocked';
           lockBtn.textContent = '🔓';
           lockBtn.classList.remove('revealed');
           lockBtn.classList.add('unlocked');
-          menuGroup.classList.remove('hidden');
-          menuGroup.classList.add('flex');
+          hamburgerWrap.classList.remove('hidden');
           showToast('관리자 메뉴가 잠금 해제되었습니다.');
         } else {
           alert('비밀번호가 일치하지 않습니다.');
@@ -608,13 +711,9 @@
         return;
       }
 
-      // 3단계(다시 잠금): 열린 자물쇠(🔓) 클릭 -> 즉시 메뉴 숨김 + 자물쇠 완전 투명 복귀
+      // 3단계(다시 잠금): 열린 자물쇠(🔓) 클릭 -> 즉시 드롭다운 & 햄버거 버튼 숨김 + 자물쇠 완전 투명 복귀
       if (adminLockStage === 'unlocked') {
-        adminLockStage = 'hidden';
-        lockBtn.textContent = '🔒';
-        lockBtn.classList.remove('revealed', 'unlocked', 'bg-slate-200/80', 'dark:bg-white/15', 'border', 'border-slate-300/80', 'dark:border-white/15');
-        menuGroup.classList.add('hidden');
-        menuGroup.classList.remove('flex');
+        resetAdminLockState();
         showToast('관리자 메뉴가 다시 잠겼습니다.');
       }
     }
@@ -1305,7 +1404,7 @@ ${STANDARD_TEMPLATE_TEXT}
     let editingOptionsBuffer = [];
     let selectedEditorIndices = new Set(); // 선택된 문제 인덱스(0-based) 집합
     let selectedChapterIds = new Set();    // 선택된 단원 ID 집합
-    let isCompactViewMode = false;         // false = 상세 목록 뷰, true = 간단히 보기 뷰
+    let isCompactViewMode = true;          // 기본 초기 화면을 '간단히 보기'(true)로 설정
     let isCompactMultiSelect = false;      // 간단히 보기 상단 [다중 선택 모드] 토글 상태
     let dragSourceIndex = null;
     let dragChapterSourceIdx = null;
@@ -1315,6 +1414,7 @@ ${STANDARD_TEMPLATE_TEXT}
 
     function openEditorModal() {
       document.getElementById('editor-subject-input').value = QUIZ_CONFIG.subjectTitle || '';
+      isCompactViewMode = true; // 모달을 열 때마다 항상 '간단히 보기'를 첫 화면으로 표시
       selectedEditorIndices.clear();
       selectedChapterIds.clear();
       editingChapterRenameId = null;
@@ -2423,9 +2523,14 @@ ${STANDARD_TEMPLATE_TEXT}
               전체 선택 / 해제 <span class="text-slate-400 font-normal">(${selectedCount} / ${totalCount})</span>
             </span>
           </label>
-          <button type="button" onclick="bulkDeleteSelectedQuestions()" ${selectedCount === 0 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 disabled:bg-slate-300 dark:disabled:bg-white/10 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-            <span>🗑️ 선택한 문제 일괄 삭제 (${selectedCount}개)</span>
-          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="openQuestionForm(-1)" class="px-3.5 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1">
+              <span>+ 새 문제 추가</span>
+            </button>
+            <button type="button" onclick="bulkDeleteSelectedQuestions()" ${selectedCount === 0 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 disabled:bg-slate-300 dark:disabled:bg-white/10 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <span>🗑️ 선택한 문제 일괄 삭제 (${selectedCount}개)</span>
+            </button>
+          </div>
         </div>
         <div class="space-y-2.5">
       `;
@@ -2764,11 +2869,14 @@ ${STANDARD_TEMPLATE_TEXT}
         titleEl.textContent = `${QUIZ_CONFIG.subjectTitle} · ${QUIZ_CONFIG.subTitle}`;
       }
 
-      // 2) 다운로드된 HTML에서는 관리자 메뉴를 숨기고 자물쇠를 초기 투명 잠금 상태로 복원
-      const clonedMenuGroup = clonedDoc.querySelector('#admin-menu-group');
-      if (clonedMenuGroup) {
-        clonedMenuGroup.classList.add('hidden');
-        clonedMenuGroup.classList.remove('flex');
+      // 2) 다운로드된 HTML에서는 햄버거 메뉴를 숨기고 자물쇠를 초기 투명 잠금 상태로 복원
+      const clonedHamburgerWrap = clonedDoc.querySelector('#admin-hamburger-wrap');
+      if (clonedHamburgerWrap) {
+        clonedHamburgerWrap.classList.add('hidden');
+      }
+      const clonedDropdown = clonedDoc.querySelector('#admin-dropdown-menu');
+      if (clonedDropdown) {
+        clonedDropdown.classList.add('hidden');
       }
       const clonedLockBtn = clonedDoc.querySelector('#admin-lock-btn');
       if (clonedLockBtn) {
@@ -2776,7 +2884,7 @@ ${STANDARD_TEMPLATE_TEXT}
         clonedLockBtn.classList.remove(
           'revealed',
           'unlocked',
-          'bg-slate-200/80',
+          'bg-slate-200/85',
           'dark:bg-white/15',
           'border',
           'border-slate-300/80',
@@ -2825,7 +2933,7 @@ ${STANDARD_TEMPLATE_TEXT}
 
       showToast('현재 과목명과 단원·문제 순서가 반영된 새 HTML 파일이 다운로드되었습니다.');
     }
-    
+
     function copyBackupJson() {
       const jsonStr = JSON.stringify(QUIZ_CONFIG.questions, null, 2);
       copyTextWithFeedback(jsonStr, '전체 문제 JSON 데이터가 클립보드에 복사되었습니다.');
@@ -2975,6 +3083,9 @@ ${STANDARD_TEMPLATE_TEXT}
         sidebarEl.style.width = '320px';
       }
 
+      // 자물쇠 및 관리자 메뉴 상태도 완전히 초기 투명 잠금 상태로 복원
+      resetAdminLockState();
+
       QUIZ_CONFIG = JSON.parse(JSON.stringify(INITIAL_DEFAULT_CONFIG));
       state.answers = {};
       state.drafts = {};
@@ -2988,7 +3099,7 @@ ${STANDARD_TEMPLATE_TEXT}
       saveState();
       closeResetModal();
       renderAll();
-      showToast('모든 풀이 기록과 화면 경계선이 초기화되고 기본 문제 세트로 복원되었습니다.');
+      showToast('모든 풀이 기록, 경계선, 잠금 상태가 초기화되었습니다.');
     }
 
     // =========================================================================
